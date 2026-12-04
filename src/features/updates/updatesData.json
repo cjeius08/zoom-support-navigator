@@ -15,13 +15,13 @@
       "area": "Site Access / Emergency Maintenance",
       "audience": "all",
       "title": "Temporary Unavailable Page — Admin Workspace Only",
-      "changed": "During emergency maintenance, the public Ozzie address displays a simple 404 Page Not Found screen. Regular members, including those with an existing session, cannot open the app interface. Only a signed-in creator_admin profile can open the original Ozzie workspace. The small Admin access link opens the existing username/password login, and non-admin sessions can switch accounts. Public account activation is hidden in emergency mode. This is a GitHub Pages client-side access gate, not a server-issued HTTP 404 or a replacement for true private hosting. No Supabase records, password rules, approved support guides, or call notes were changed.",
+      "changed": "During emergency maintenance, the public Ozzie address shows a plain, non-interactive 404 Page Not Found screen, even with a saved session. All public login, account switching and activation controls are removed. A separate administrator entry opens the existing username/password login and still requires the verified creator_admin role to access the original workspace. Account switching is available only at the administrator entry. This remains a client-side access gate on public static hosting, not an HTTP 404 or server-side private hosting. No Supabase records, password rules, approved guides or call notes changed.",
       "checks": [
-        "Open the GitHub Pages URL in a new/private browser with no session. Verify 404 Page Not Found and no navigation or customer records.",
-        "Sign in using a regular Member account; verify only the 404 screen is shown, with Switch account to sign out.",
-        "Choose Admin access, sign in as a creator_admin, and verify all original navigation and Call Documentation remains available.",
-        "Verify the account activation link is absent during maintenance and existing account passwords remain unchanged.",
-        "Review GitHub Pages public host limitations before treating this as server-side access protection."
+        "Open the ordinary URL in a new browser and with saved member or admin sessions. Confirm the plain 404 contains no buttons, links or app navigation.",
+        "Open the administrator entry and confirm existing credentials and creator_admin role are required; members cannot enter.",
+        "Confirm full workspace and Call Documentation remain available after authorized admin sign-in.",
+        "Confirm public account activation remains hidden and existing passwords are unchanged.",
+        "Review the static hosting limitations; public assets and backend authorization are not changed."
       ]
     },
     {
