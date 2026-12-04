@@ -70,7 +70,9 @@ import './features/training/floatingCallDocumentation.css'
 
 // GitHub Pages serves public assets; emergency 404 is a UI restriction only.
 // For actual origin-level privacy, migrate to a host with server-side access control.
-const EMERGENCY_404_ENABLED = import.meta.env.PROD || import.meta.env.VITE_OZZIE_EMERGENCY_404 === 'true'
+function emergency404Enabled() {
+  return import.meta.env.PROD || import.meta.env.VITE_OZZIE_EMERGENCY_404 === 'true'
+}
 
 const EMPTY_REPORT_CONTEXT = {
   selected_tab: null,
@@ -83,6 +85,7 @@ const EMPTY_REPORT_CONTEXT = {
 }
 
 export default function App() {
+  const EMERGENCY_404_ENABLED = emergency404Enabled()
   const [activationOpen, setActivationOpen] = useState(false)
   const [error, setError] = useState('')
   const [errorField, setErrorField] = useState('')
