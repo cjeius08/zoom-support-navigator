@@ -1,0 +1,10 @@
+/* Emergency 404: intentionally unbranded, simple and responsive. */
+.ozzie-notfound{min-height:100dvh;background:#fafbfc;color:#111827;display:flex;align-items:center;justify-content:center;padding:28px 20px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:center;box-sizing:border-box}
+.ozzie-notfound-content{width:min(100%,480px);margin:auto}
+.ozzie-notfound-code{font-size:clamp(5rem,14vw,9rem);font-weight:800;letter-spacing:-.09em;margin:0 0 4px;line-height:1;color:#1b365d}
+.ozzie-notfound h1{font-size:clamp(1.5rem,3vw,2rem);font-weight:750;color:#10213b;margin:0 0 12px;line-height:1.3}
+.ozzie-notfound-content>p:not(.ozzie-notfound-code){font-size:1rem;color:#667085;margin:0 0 38px}
+.ozzie-notfound-admin{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.ozzie-notfound-admin button{background:transparent;border:0;padding:12px 14px;color:#6b7280;cursor:pointer;font:inherit;font-size:.8rem;text-decoration:underline;text-underline-offset:3px}
+.ozzie-notfound-admin button:hover,.ozzie-notfound-admin button:focus-visible{color:#004aad}
+.ozzie-notfound-admin button:focus-visible{outline:2px solid #0077ef;border-radius:6px}

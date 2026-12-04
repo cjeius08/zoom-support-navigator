@@ -22,6 +22,7 @@ import { useFavorites } from './features/favorites/useFavorites'
 import { useRecentlyViewed } from './features/favorites/useRecentlyViewed'
 import { findCommandPage } from './features/command/commandSearch'
 import { OzzieWelcome } from './features/onboarding/OzzieWelcome'
+import { NotFound404 } from './features/maintenance/NotFound404'
 import { assetUrl } from './lib/assetUrl'
 import { OzzieBrandImage } from './components/OzzieBrandImage'
 import { useUsageTracking } from './features/analytics/usePresence'
@@ -67,6 +68,12 @@ import './features/shell/workspaceMotion.css'
 import './features/navigator/batch1MobileAcceptance.css'
 import './features/training/floatingCallDocumentation.css'
 
+// GitHub Pages serves public assets; emergency 404 is a UI restriction only.
+// For actual origin-level privacy, migrate to a host with server-side access control.
+function emergency404Enabled() {
+  return import.meta.env.PROD || import.meta.env.VITE_OZZIE_EMERGENCY_404 === 'true'
+}
+
 const EMPTY_REPORT_CONTEXT = {
   selected_tab: null,
   current_section: null,
@@ -78,10 +85,12 @@ const EMPTY_REPORT_CONTEXT = {
 }
 
 export default function App() {
+  const EMERGENCY_404_ENABLED = emergency404Enabled()
   const [activationOpen, setActivationOpen] = useState(false)
   const [error, setError] = useState('')
   const [errorField, setErrorField] = useState('')
   const [profile, setProfile] = useState(null)
+  const [adminLoginOpen, setAdminLoginOpen] = useState(false)
   const [avatarLibrary, setAvatarLibrary] = useState(() => getBundledAvatarRecords())
   const [loading, setLoading] = useState(true)
   const [sessionStartupError, setSessionStartupError] = useState('')
@@ -118,7 +127,8 @@ export default function App() {
   const [ozzieIntroSaving, setOzzieIntroSaving] = useState(false)
   const [ozzieIntroError, setOzzieIntroError] = useState('')
   const [theme, setTheme] = useState(readStoredTheme)
-  const { trackEvent } = useUsageTracking(profile?.id ?? null, profile ? view : null)
+  const authorizedProfile = EMERGENCY_404_ENABLED && profile?.role !== 'creator_admin' ? null : profile
+  const { trackEvent } = useUsageTracking(authorizedProfile?.id ?? null, authorizedProfile ? view : null)
   const {
     favorites,
     loading: favoritesLoading,
@@ -126,7 +136,7 @@ export default function App() {
     isFavorite,
     isFavoriteBusy,
     toggleFavorite,
-  } = useFavorites(profile?.id ?? null)
+  } = useFavorites(authorizedProfile?.id ?? null)
   const {
     recentlyViewed,
     loading: recentLoading,
@@ -134,7 +144,7 @@ export default function App() {
     error: recentError,
     rememberRecentView,
     clearRecentViews,
-  } = useRecentlyViewed(profile?.id ?? null)
+  } = useRecentlyViewed(authorizedProfile?.id ?? null)
   const accessStyle = { '--login-workspace-image': `url(${assetUrl('assets/login-workspace-background.png')})` }
   const ozzieIntroVideoSrc = assetUrl('assets/Ozzie2.mp4')
 
@@ -452,27 +462,27 @@ export default function App() {
   }, [sessionRetry])
 
   useEffect(() => {
-    if (!profile?.id) {
+    if (!authorizedProfile?.id) {
       navigationUserIdRef.current = null
       return
     }
-    if (navigationUserIdRef.current === profile.id) return
+    if (navigationUserIdRef.current === authorizedProfile.id) return
 
-    navigationUserIdRef.current = profile.id
+    navigationUserIdRef.current = authorizedProfile.id
     setNavigationHistory([])
     window.history.replaceState(createWorkspaceNavigationState(currentNavigationSnapshot()), '', window.location.href)
-  }, [profile?.id])
+  }, [authorizedProfile?.id])
 
   useEffect(() => {
-    if (!profile?.id) return
+    if (!authorizedProfile?.id) return
     const state = window.history.state
     if (!state?.pending || state.ozzieWorkspaceHistory !== true) return
 
     window.history.replaceState(completeWorkspaceNavigation(state, currentNavigationSnapshot()), '', window.location.href)
-  }, [profile?.id, view, trainingVideoId, trainingTarget, navigatorProcessId, navigatorCommonIssueId, savedNotesUserId, mySavedNoteId, reportContext, navigationHistory])
+  }, [authorizedProfile?.id, view, trainingVideoId, trainingTarget, navigatorProcessId, navigatorCommonIssueId, savedNotesUserId, mySavedNoteId, reportContext, navigationHistory])
 
   useEffect(() => {
-    if (!profile?.id) return undefined
+    if (!authorizedProfile?.id) return undefined
     function restoreBrowserNavigation(event) {
       const restored = resolveWorkspaceNavigationState(event.state)
       if (!restored) return
@@ -483,24 +493,24 @@ export default function App() {
 
     window.addEventListener('popstate', restoreBrowserNavigation)
     return () => window.removeEventListener('popstate', restoreBrowserNavigation)
-  }, [profile?.id, trackEvent])
+  }, [authorizedProfile?.id, trackEvent])
 
   useEffect(() => {
-    if (!profile) {
+    if (!authorizedProfile) {
       setAvatarLibrary(getBundledAvatarRecords())
       return undefined
     }
     refreshAvatarLibrary()
     return undefined
-  }, [profile, refreshAvatarLibrary])
+  }, [authorizedProfile, refreshAvatarLibrary])
 
   useEffect(() => {
-    if (profile && !profile.must_change_password && !profile.ozzie_intro_seen_at) {
+    if (authorizedProfile && !authorizedProfile.must_change_password && !authorizedProfile.ozzie_intro_seen_at) {
       setOzzieIntroReplay(false)
       setOzzieIntroError('')
       setOzzieIntroOpen(true)
     }
-  }, [profile])
+  }, [authorizedProfile])
 
   function changeTheme(nextTheme) {
     const savedTheme = storeTheme(nextTheme)
@@ -576,6 +586,13 @@ export default function App() {
   }
 
   if (loading) return <main className="access-shell"><p role="status">Loading secure session…</p></main>
+  if (EMERGENCY_404_ENABLED && profile?.role !== 'creator_admin' && (profile || !adminLoginOpen)) {
+    return <NotFound404
+      onAdminAccess={() => setAdminLoginOpen(true)}
+      onSwitchAccount={profile ? async () => { await signOut(); setProfile(null); setAdminLoginOpen(true); setError(''); setErrorField('') } : undefined}
+      onRetrySession={sessionStartupError ? () => setSessionRetry(current => current + 1) : undefined}
+    />
+  }
   if (sessionStartupError) return <main className="access-shell">
     <section className="access-card login-card" aria-label="Session connection issue">
       <h1>Session check is taking longer than expected</h1>
@@ -742,10 +759,10 @@ export default function App() {
             {signingIn ? 'Signing In…' : 'Sign In'} <span aria-hidden="true">{signingIn ? '·' : '→'}</span>
           </button>
         </form>
-        <div className="login-activation">
+        {!EMERGENCY_404_ENABLED && <div className="login-activation">
           <span>Have an invite code?</span>
           <button className="link-button" type="button" onClick={() => setActivationOpen(!activationOpen)}>Activate Account</button>
-        </div>
+        </div>}
         <div className="access-card-footer">Better support. Smarter workflows.</div>
       </section>
     </div>
