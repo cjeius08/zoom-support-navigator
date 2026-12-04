@@ -10,6 +10,21 @@
   },
   "updates": [
     {
+      "id": "emergency-404-admin-only-20261205",
+      "date": "2026-12-05",
+      "area": "Site Access / Emergency Maintenance",
+      "audience": "all",
+      "title": "Temporary Unavailable Page — Admin Workspace Only",
+      "changed": "During emergency maintenance, the public Ozzie address displays a simple 404 Page Not Found screen. Regular members, including those with an existing session, cannot open the app interface. Only a signed-in creator_admin profile can open the original Ozzie workspace. The small Admin access link opens the existing username/password login, and non-admin sessions can switch accounts. Public account activation is hidden in emergency mode. This is a GitHub Pages client-side access gate, not a server-issued HTTP 404 or a replacement for true private hosting. No Supabase records, password rules, approved support guides, or call notes were changed.",
+      "checks": [
+        "Open the GitHub Pages URL in a new/private browser with no session. Verify 404 Page Not Found and no navigation or customer records.",
+        "Sign in using a regular Member account; verify only the 404 screen is shown, with Switch account to sign out.",
+        "Choose Admin access, sign in as a creator_admin, and verify all original navigation and Call Documentation remains available.",
+        "Verify the account activation link is absent during maintenance and existing account passwords remain unchanged.",
+        "Review GitHub Pages public host limitations before treating this as server-side access protection."
+      ]
+    },
+    {
       "id": "ozzie-search-v2-natural-language-20261113",
       "date": "2026-11-13",
       "area": "Dashboard Smart Search / Command Center / Search Suggestions",
