@@ -90,7 +90,7 @@ export default function App() {
   const [error, setError] = useState('')
   const [errorField, setErrorField] = useState('')
   const [profile, setProfile] = useState(null)
-  const [adminLoginOpen, setAdminLoginOpen] = useState(false)
+  const adminEntryRequested = new URLSearchParams(window.location.search).get('admin') === '1'
   const [avatarLibrary, setAvatarLibrary] = useState(() => getBundledAvatarRecords())
   const [loading, setLoading] = useState(true)
   const [sessionStartupError, setSessionStartupError] = useState('')
@@ -127,7 +127,7 @@ export default function App() {
   const [ozzieIntroSaving, setOzzieIntroSaving] = useState(false)
   const [ozzieIntroError, setOzzieIntroError] = useState('')
   const [theme, setTheme] = useState(readStoredTheme)
-  const authorizedProfile = EMERGENCY_404_ENABLED && profile?.role !== 'creator_admin' ? null : profile
+  const authorizedProfile = EMERGENCY_404_ENABLED && (!adminEntryRequested || profile?.role !== 'creator_admin') ? null : profile
   const { trackEvent } = useUsageTracking(authorizedProfile?.id ?? null, authorizedProfile ? view : null)
   const {
     favorites,
@@ -585,13 +585,18 @@ export default function App() {
     }
   }
 
+  // The ordinary URL always shows a plain, non-interactive 404, even for
+  // restored sessions. The separate login URL is only an entry point, not
+  // a credential: the existing verified creator_admin role is still required.
+  if (EMERGENCY_404_ENABLED && !adminEntryRequested) return <NotFound404 />
   if (loading) return <main className="access-shell"><p role="status">Loading secure session…</p></main>
-  if (EMERGENCY_404_ENABLED && profile?.role !== 'creator_admin' && (profile || !adminLoginOpen)) {
-    return <NotFound404
-      onAdminAccess={() => setAdminLoginOpen(true)}
-      onSwitchAccount={profile ? async () => { await signOut(); setProfile(null); setAdminLoginOpen(true); setError(''); setErrorField('') } : undefined}
-      onRetrySession={sessionStartupError ? () => setSessionRetry(current => current + 1) : undefined}
-    />
+  if (EMERGENCY_404_ENABLED && profile && profile.role !== 'creator_admin') {
+    return <NotFound404 onSwitchAccount={async () => {
+      await signOut()
+      setProfile(null)
+      setError('')
+      setErrorField('')
+    }} />
   }
   if (sessionStartupError) return <main className="access-shell">
     <section className="access-card login-card" aria-label="Session connection issue">
