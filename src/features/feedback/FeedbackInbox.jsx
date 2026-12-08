@@ -8,13 +8,13 @@ const label = status => LABELS[status] || status || 'Submitted'
 const date = value => value ? new Date(value).toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' }) : 'Date unavailable'
 const kind = value => TYPES[value] || 'Feedback report'
 
-export function FeedbackInbox() {
+export function FeedbackInbox({ initialTarget = null }) {
   const [state, setState] = useState({ loading: true, userId: '', reports: [], error: '' })
-  const [selected, setSelected] = useState('direct')
+  const [selected, setSelected] = useState(initialTarget?.feedback_id || 'direct')
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')
   const [revision, setRevision] = useState(0)
-  const [showDetail, setShowDetail] = useState(false)
+  const [showDetail, setShowDetail] = useState(!!initialTarget)
 
   useEffect(() => {
     let active = true
