@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { loadOwnCallNotes, saveOwnCallNote } from '../../lib/callNotesApi'
 import { formatCallDocumentation } from './callDocumentationFormat'
+import { readCallDraft, writeCallDraft } from '../../lib/callDraftRecovery'
 
 const SOURCE_TITLE = 'Zoom Basic Support Boundaries, Decision Path & Referral Process'
 const GOOGLE_CALL_REPORT_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfqGpww1r9ekEJpuWRdnlBiEVSb69vQXx0m3Gc5wJrAWrtntw/viewform'
@@ -120,13 +121,24 @@ function Field({ label, hint, children }) {
   </label>
 }
 
-export function CallDocumentation({ open = false, minimized = false, stackIndex = 0, onMinimize = () => {}, onClose = () => {}, onOpenSavedNotes = null, prefill = null, onPrefillApplied = () => {}, resetToken = 0 }) {
-  const [draft, setDraft] = useState(createInitialDraft)
+export function CallDocumentation({ open = false, minimized = false, stackIndex = 0, onMinimize = () => {}, onClose = () => {}, onOpenSavedNotes = null, prefill = null, onPrefillApplied = () => {}, resetToken = 0, recoveryUserId = null }) {
+  const [initialRecovery] = useState(() => readCallDraft(recoveryUserId))
+  const [draft, setDraft] = useState(() => {
+    const defaults = createInitialDraft()
+    for (const key of Object.keys(defaults)) {
+      if (typeof initialRecovery?.draft?.[key] === 'string') defaults[key] = initialRecovery.draft[key]
+    }
+    return defaults
+  })
   const [windowLayout, setWindowLayout] = useState(initialWindowLayout)
   const windowLayoutRef = useRef(windowLayout)
   const pointerGestureRef = useRef(null)
   const [copyState, setCopyState] = useState('idle')
-  const [activeNoteId, setActiveNoteId] = useState(null)
+  const [activeNoteId, setActiveNoteId] = useState(initialRecovery?.activeNoteId || null)
+  const [recoveryError, setRecoveryError] = useState(false)
+  useEffect(() => {
+    if (recoveryUserId) setRecoveryError(!writeCallDraft(recoveryUserId, draft, activeNoteId))
+  }, [recoveryUserId, draft, activeNoteId])
   const [savedNotes, setSavedNotes] = useState([])
   const [notesLoading, setNotesLoading] = useState(false)
   const [noteState, setNoteState] = useState('idle')
@@ -406,6 +418,7 @@ export function CallDocumentation({ open = false, minimized = false, stackIndex 
         <strong>Protected workspace note · retained for 90 days</strong>
         <span>Your saved notes are limited to your account. Workspace Admin can review, manage, and delete saved notes for reporting and follow-up.</span>
         <span>Do not enter passwords, full payment card numbers, government IDs, or other prohibited sensitive information.</span>
+        {recoveryUserId && <span>{recoveryError ? 'Browser draft recovery is unavailable. Save the note before refreshing.' : 'This tab temporarily retains your draft for refresh recovery (up to 8 hours). Save note for secure account storage; sign out on shared devices.'}</span>}
       </aside>
 
       <details className="documentation-dock-section" open>
