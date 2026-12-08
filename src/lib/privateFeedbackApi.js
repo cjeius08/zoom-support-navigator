@@ -4,7 +4,24 @@ import { validateAttachments } from '../features/feedback/attachmentRules'
 const BUCKET = 'zoom-private-feedback'
 export async function currentFeedbackUser(expectedUserId) {
   if (!supabase) throw new Error('Feedback connection is unavailable. Please retry.')
-  const { data, error } = await supabase.auth.getUser()
+  let { data, error } = await supabase.auth.getUser()
+  // A transient expired-token response may be recoverable using the existing
+  // account's refresh token. Never restore a session from a profile alone.
+  if ((error || !data?.user?.id) && typeof supabase.auth.getSession === 'function') {
+    const { data: sessionData } = await supabase.auth.getSession()
+    const session = sessionData?.session
+    if (session?.user?.id && expectedUserId && session.user.id !== expectedUserId) {
+      throw new Error('The signed-in account changed in another tab. Refresh Ozzie before submitting feedback.')
+    }
+    if (session?.refresh_token && typeof supabase.auth.refreshSession === 'function') {
+      const refreshed = await supabase.auth.refreshSession()
+      if (!refreshed.error && refreshed.data?.session) {
+        const verified = await supabase.auth.getUser()
+        data = verified.data
+        error = verified.error
+      }
+    }
+  }
   if (error || !data?.user?.id) {
     // Do not impersonate the displayed profile if the authenticated session is lost.
     if (error && !['AuthSessionMissingError', 'AuthApiError'].includes(error.name)) throw error
