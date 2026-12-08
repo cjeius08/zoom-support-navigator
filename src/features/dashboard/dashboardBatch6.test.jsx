@@ -26,31 +26,26 @@ describe('Ozzie Batch 6 — genuine Dashboard welcome for every authenticated ro
     expect(css).not.toContain('.access-shell')
   })
 
-  it('offers functioning Search, Training, and Favorites actions without fake metrics', async () => {
+  it('offers functioning Search and Training actions without duplicate Quick Access cards or fake metrics', async () => {
     const user = userEvent.setup()
     const onSearch = vi.fn()
     const onOpenTraining = vi.fn()
-    const onOpenFavorites = vi.fn()
     render(<DashboardWelcome
       username="agent_1"
       onSearch={onSearch}
       onOpenTraining={onOpenTraining}
-      onOpenFavorites={onOpenFavorites}
     />)
     await user.click(screen.getByRole('button', { name: /Start with Smart Search/i }))
-    await user.click(within(screen.getByRole('region', { name: 'Dashboard quick access' })).getByRole('button', { name: /Smart Search/i }))
-    expect(onSearch).toHaveBeenCalledTimes(2)
+    expect(onSearch).toHaveBeenCalledTimes(1)
     await user.click(screen.getByRole('button', { name: /Explore training/i }))
     expect(onOpenTraining).toHaveBeenCalledTimes(1)
-    await user.click(within(screen.getByRole('region', { name: 'Dashboard quick access' })).getByRole('button', { name: /My Favorites/i }))
-    expect(onOpenFavorites).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('region', { name: 'Dashboard quick access' })).not.toBeInTheDocument()
     expect(screen.queryByText(/calls today|average handling time|tickets closed/i)).not.toBeInTheDocument()
   })
 
   it('focuses EXISTING Smart Search, preserving the original Call Flow, role switch and support library', async () => {
     const user = userEvent.setup()
-    const onOpenFavorites = vi.fn()
-    render(<Navigator onOpenFavorites={onOpenFavorites} initialRole="Host" />)
+    render(<Navigator initialRole="Host" />)
     expect(screen.getByRole('heading', { name: 'Welcome back!' })).toBeInTheDocument()
     const search = screen.getByRole('combobox', { name: 'Search support processes' })
     expect(search).not.toHaveFocus()
@@ -59,8 +54,7 @@ describe('Ozzie Batch 6 — genuine Dashboard welcome for every authenticated ro
     expect(screen.getByLabelText('Current call session')).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Approved Ogletree Live Call Flow' })).toBeInTheDocument()
     expect(screen.getByRole('tablist', { name: 'Navigator views' })).toBeInTheDocument()
-    await user.click(within(screen.getByRole('region', { name: 'Dashboard quick access' })).getByRole('button', { name: /My Favorites/i }))
-    expect(onOpenFavorites).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('region', { name: 'Dashboard quick access' })).not.toBeInTheDocument()
   })
 
   it('renders the same dashboard for member, lead, and admin without exposing admin menu to members', () => {
