@@ -591,17 +591,6 @@ export function Navigator({ theme = 'day', onThemeChange = () => {}, isAdmin = f
       </button>}
     </section>
 
-    <section className="home-sandbox-launch" aria-labelledby="home-sandbox-title">
-      <div className="home-sandbox-copy">
-        <p className="eyebrow">Interactive practice</p>
-        <h2 id="home-sandbox-title">Zoom Training Environment</h2>
-        <p>Open the Windows practice environment directly from your Dashboard.</p>
-      </div>
-      <button type="button" onClick={onOpenDeviceSandbox}>
-        Open Zoom Training Environment <span aria-hidden="true">→</span>
-      </button>
-    </section>
-
     <section className="navigator-top-workspace" aria-label="Live support workspace">
       <section className="smart-search-card" aria-labelledby="smart-search-title">
         <div className="smart-search-heading">
@@ -929,6 +918,17 @@ export function Navigator({ theme = 'day', onThemeChange = () => {}, isAdmin = f
         </>}
       </div>
     </section>
+    <section className="home-sandbox-launch" aria-labelledby="home-sandbox-title">
+      <div className="home-sandbox-copy">
+        <p className="eyebrow">Interactive practice</p>
+        <h2 id="home-sandbox-title">Zoom Training Environment</h2>
+        <p>Open the Windows practice environment directly from your Dashboard.</p>
+      </div>
+      <button type="button" onClick={onOpenDeviceSandbox}>
+        Open Zoom Training Environment <span aria-hidden="true">→</span>
+      </button>
+    </section>
+
     {selectedHostRoute && <HostSupportDrawer
       callTracker={searchMode === 'answers' ? <CompactCallTracker placement="drawer" index={callStageIndex} onChange={setCallStageIndex} /> : null}
       route={selectedHostRoute}

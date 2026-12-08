@@ -6,16 +6,30 @@ it('shows the five newest member announcements and opens their full release note
   const onOpenUpdates = vi.fn()
   render(<DashboardWelcome isAdmin={false} onOpenUpdates={onOpenUpdates} />)
 
+  expect(screen.getByRole('heading', { name: 'Cleaner Dashboard — Updates Banner and Direct Support Access' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Temporary Unavailable Page — Admin Workspace Only' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Search 2.0 — Easier Queries and Faster Source Discovery' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Search Across Ozzie — Guides, Videos, Documents, Training and Updates' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Easier Knowledge Navigation — Three Support Areas and Expanded Flex Hub' })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { name: 'Floating Call Documentation and Clearer Saved-Note Owners' })).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Floating Call Documentation and Clearer Saved-Note Owners' })).not.toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Recording Questions — More Relevant First Answers' })).not.toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'More Accurate Host Search and Mobile Call Support' })).not.toBeInTheDocument()
 
   expect(screen.queryByRole('heading', { name: 'Smooth Navigation — Quick Page and Tool Transitions' })).not.toBeInTheDocument()
 
   fireEvent.click(screen.getByRole('button', { name: /Read full release notes for Search Across Ozzie/ }))
+  expect(onOpenUpdates).toHaveBeenCalledTimes(1)
+})
+
+it('uses a compact announcement banner instead of duplicate quick access cards', () => {
+  const onOpenUpdates = vi.fn()
+  render(<DashboardWelcome onOpenUpdates={onOpenUpdates} />)
+  expect(screen.getByRole('region', { name: 'What’s New' })).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Quick Access' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Previous update' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Next update' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Pause update rotation' }))
+  expect(screen.getByRole('button', { name: 'Resume update rotation' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'View All Updates' }))
   expect(onOpenUpdates).toHaveBeenCalledTimes(1)
 })

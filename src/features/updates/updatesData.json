@@ -10,6 +10,20 @@
   },
   "updates": [
     {
+      "id": "compact-support-dashboard-20261208",
+      "date": "2026-12-08",
+      "area": "Dashboard / What’s New / Support Workspace",
+      "audience": "all",
+      "title": "Cleaner Dashboard — Updates Banner and Direct Support Access",
+      "changed": "The dashboard replaces the large What’s New cards with a compact, automatically rotating banner with manual navigation, pause and reduced-motion support. Duplicate Quick Access cards are removed so the existing live support workspace and approved guides are easier to reach. Training, feedback and favorites remain accessible through existing navigation. The normal sign-in flow is restored after the earlier temporary restriction; account permissions and approved support procedures are unchanged.",
+      "checks": [
+        "Open the dashboard and use the previous, next and pause controls in What’s New.",
+        "Open an announcement or View All Updates and verify release notes remain accessible.",
+        "Check that Quick Access cards are absent and the existing search, caller-role selector, approved call flow and support tabs work.",
+        "Verify narrow-screen and Day/Night layouts and reduced-motion behavior."
+      ]
+    },
+    {
       "id": "emergency-404-admin-only-20261205",
       "date": "2026-12-05",
       "area": "Site Access / Emergency Maintenance",

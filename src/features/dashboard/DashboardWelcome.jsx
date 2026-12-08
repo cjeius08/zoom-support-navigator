@@ -1,12 +1,6 @@
+import { useEffect, useRef, useState } from 'react'
 import { assetUrl } from '../../lib/assetUrl'
 import { formatConsoleDate, updatesForAudience } from '../updates/updatesData'
-
-const QUICK_LINKS = [
-  { key: 'search', icon: 'search', title: 'Smart Search', detail: 'Find answers fast across call flows, knowledge and more.' },
-  { key: 'favorites', icon: 'favorite', title: 'Favorites', detail: 'View your saved articles and frequently used resources.' },
-  { key: 'training', icon: 'training', title: 'Training & Resources', detail: 'Access training, guides and helpful materials.' },
-  { key: 'feedback', icon: 'feedback', title: 'Feedback', detail: 'Share ideas, report issues and help improve Ozzie.' },
-]
 
 function DashIcon({ type }) {
   const paths = {
@@ -21,18 +15,70 @@ function DashIcon({ type }) {
 }
 
 function UpdateCard({ entry, index, onOpenUpdates }) {
-  const kinds = ['blue','green','violet','amber','rose']
-  return <article className={`dashboard-update-card dashboard-update-${kinds[index]}`}>
-    <div className="dashboard-update-top">
-      <span className="dashboard-update-icon"><DashIcon type={index === 0 ? 'updates' : index === 1 ? 'search' : index === 2 ? 'arrow' : index === 3 ? 'training' : 'feedback'} /></span>
+  return <article className="dashboard-banner-item">
+    <span className="dashboard-banner-tag">{index === 0 ? 'Latest' : 'Update'}</span>
+    <div className="dashboard-banner-copy">
+      <h3>{entry.title}</h3>
       <time dateTime={entry.date}>{formatConsoleDate(entry.date, { short: true })}</time>
-      <span className="dashboard-update-tag">{index === 0 ? 'Latest' : 'Update'}</span>
     </div>
-    <h3>{entry.title}</h3>
-    <p>{entry.area}</p>
-    <button type="button" className="dashboard-update-read" onClick={onOpenUpdates}
-      aria-label={`Read full release notes for ${entry.title}`}>Read update <span aria-hidden="true">→</span></button>
+    <button type="button" className="dashboard-banner-link" title={entry.title} onClick={onOpenUpdates}
+      aria-label={`Read full release notes for ${entry.title}`} />
   </article>
+}
+
+function UpdatesBanner({ latest, onOpenUpdates }) {
+  const track = useRef(null)
+  const [paused, setPaused] = useState(false)
+  const [interacting, setInteracting] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(() => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return undefined
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setReducedMotion(preference.matches)
+    preference.addEventListener?.('change', update)
+    return () => preference.removeEventListener?.('change', update)
+  }, [])
+  function move(direction, smooth = true) {
+    const el = track.current
+    if (!el || typeof el.scrollTo !== 'function') return
+    const step = (el.firstElementChild?.getBoundingClientRect().width || el.clientWidth) + 8
+    const limit = Math.max(0, el.scrollWidth - el.clientWidth)
+    const target = direction > 0
+      ? (el.scrollLeft >= limit - 2 ? 0 : Math.min(limit, el.scrollLeft + step))
+      : (el.scrollLeft <= 2 ? limit : Math.max(0, el.scrollLeft - step))
+    el.scrollTo({ left: target, behavior: smooth && !reducedMotion ? 'smooth' : 'auto' })
+  }
+  useEffect(() => {
+    if (paused || interacting || focused || reducedMotion || latest.length < 2) return undefined
+    const timer = window.setInterval(() => {
+      const el = track.current
+      if (!el || document.hidden || typeof el.scrollTo !== 'function') return
+      const limit = Math.max(0, el.scrollWidth - el.clientWidth)
+      if (limit < 2) return
+      const step = (el.firstElementChild?.getBoundingClientRect().width || el.clientWidth) + 8
+      el.scrollTo({ left: el.scrollLeft >= limit - 2 ? 0 : Math.min(limit, el.scrollLeft + step), behavior: 'smooth' })
+    }, 6500)
+    return () => window.clearInterval(timer)
+  }, [paused, interacting, focused, reducedMotion, latest.length])
+  return <section className="dashboard-updates-banner" aria-labelledby="dashboard-updates-title"
+    onMouseEnter={() => setInteracting(true)} onMouseLeave={() => setInteracting(false)}
+    onFocusCapture={() => setFocused(true)}
+    onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false) }}>
+    <div className="dashboard-banner-heading">
+      <span className="dashboard-section-symbol"><DashIcon type="updates" /></span>
+      <h2 id="dashboard-updates-title">What’s New</h2>
+    </div>
+    <div className="dashboard-banner-track" ref={track} aria-label="Recent announcements">
+      {latest.map((entry,index) => <UpdateCard key={entry.id} entry={entry} index={index} onOpenUpdates={onOpenUpdates}/>)}
+    </div>
+    <div className="dashboard-banner-controls">
+      <button type="button" aria-label="Previous update" onClick={() => { setPaused(true); move(-1) }}>‹</button>
+      <button type="button" aria-label="Next update" onClick={() => { setPaused(true); move(1) }}>›</button>
+      {!reducedMotion && <button type="button" aria-label={paused ? 'Resume update rotation' : 'Pause update rotation'} onClick={() => setPaused(value => !value)}>{paused ? '▶' : 'Ⅱ'}</button>}
+      <button type="button" className="dashboard-banner-all" onClick={onOpenUpdates}>View All Updates <span aria-hidden="true">→</span></button>
+    </div>
+  </section>
 }
 
 export function DashboardWelcome({
@@ -41,19 +87,13 @@ export function DashboardWelcome({
   isAdmin = false,
   onSearch = () => {},
   onOpenTraining = () => {},
-  onOpenFavorites = () => {},
   onOpenFeedback = () => {},
   onOpenUpdates = () => {},
 }) {
-  const actions = {
-    search: onSearch,
-    favorites: onOpenFavorites,
-    training: onOpenTraining,
-    feedback: onOpenFeedback,
-  }
   const latest = updatesForAudience(isAdmin).slice(0,5)
 
-  return <div className="dashboard-welcome-wrap">
+  return <div className="dashboard-welcome-wrap dashboard-compact-welcome">
+    <UpdatesBanner latest={latest} onOpenUpdates={onOpenUpdates} />
     <div className="dashboard-feature-grid">
       <section className="dashboard-welcome-hero" aria-labelledby="dashboard-welcome-title">
         <div className="dashboard-welcome-copy">
@@ -86,40 +126,5 @@ export function DashboardWelcome({
       </section>
     </div>
 
-    <section className="dashboard-updates-section" aria-labelledby="dashboard-updates-title">
-      <div className="dashboard-section-heading">
-        <span className="dashboard-section-symbol"><DashIcon type="updates" /></span>
-        <h2 id="dashboard-updates-title">What’s New</h2>
-        <p>The latest updates and improvements to your Ozzie workspace.</p>
-        <button type="button" onClick={onOpenUpdates}>View All Updates <span aria-hidden="true">→</span></button>
-      </div>
-      <div className="dashboard-updates-grid">
-        {latest.map((entry,index) => <UpdateCard key={entry.id} entry={entry} index={index} onOpenUpdates={onOpenUpdates}/>)}
-      </div>
-    </section>
-
-    <section className="dashboard-shortcuts-section" aria-labelledby="dashboard-shortcuts-title">
-      <div className="dashboard-section-heading">
-        <span className="dashboard-section-symbol dashboard-grid-symbol" aria-hidden="true">▦</span>
-        <h2 id="dashboard-shortcuts-title">Quick Access</h2>
-        <p>Jump into the tools and resources you use most.</p>
-      </div>
-      <section className="dashboard-shortcuts" aria-label="Dashboard quick access">
-        {QUICK_LINKS.map(item => <button
-          type="button"
-          key={item.key}
-          aria-label={item.key === 'favorites' ? 'My Favorites' : undefined}
-          className={`dashboard-shortcut dashboard-shortcut-${item.key}`}
-          onClick={actions[item.key]}
-        >
-          <span className="dashboard-shortcut-icon"><DashIcon type={item.icon} /></span>
-          <span className="dashboard-shortcut-copy">
-            <strong>{item.title}</strong>
-            <small>{item.detail}</small>
-          </span>
-          <span className="dashboard-shortcut-arrow" aria-hidden="true">›</span>
-        </button>)}
-      </section>
-    </section>
   </div>
 }
