@@ -1,10 +1,8 @@
 import { supabase } from './supabaseClient'
-import { removeUnlinkedFeedbackFiles, uploadFeedbackFiles } from './privateFeedbackApi'
+import { currentFeedbackUser, removeUnlinkedFeedbackFiles, uploadFeedbackFiles } from './privateFeedbackApi'
 
-export async function submitFeedback(payload) {
-  const { data: session } = await supabase.auth.getSession()
-  const userId = session.session?.user.id
-  if (!userId) throw new Error('You must be signed in.')
+export async function submitFeedback(payload, expectedUserId) {
+  const userId = await currentFeedbackUser(expectedUserId)
   const { files = [], ...report } = payload
   const attachments = files.length ? await uploadFeedbackFiles(userId, userId, files) : []
   try {
