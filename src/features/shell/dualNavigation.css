@@ -288,3 +288,17 @@ html:is([data-theme="day"],[data-theme="night"]) .ozzie-dual-nav > .documentatio
   .ozzie-dual-nav > .documentation-dock-minimized .documentation-dock-restore { padding-inline: .3rem !important; }
 }
 @media (prefers-reduced-motion:reduce) { .ozzie-dual-nav > .documentation-dock-minimized {transition:none!important} }
+
+/* The bottom tracker can shrink and scroll within the available space instead
+   of crossing the upper-right tools or the bottom-right report button. */
+.ozzie-dual-nav:has(> .documentation-dock-minimized) .compact-call-tracker--home {
+  max-height: max(0px, calc(100dvh - var(--ozzie-minimized-tool-top) - var(--ozzie-minimized-tool-space, 0rem) - max(12px, env(safe-area-inset-bottom)) - 4.5rem)) !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  box-sizing: border-box;
+}
+@media (max-height:540px) {
+  .ozzie-dual-nav:has(> .documentation-dock-minimized) .compact-call-tracker--home {
+    max-height: max(0px, calc(100dvh - var(--ozzie-minimized-tool-top) - 4.25rem - max(12px, env(safe-area-inset-bottom)) - 4.5rem)) !important;
+  }
+}
