@@ -47,6 +47,7 @@ function documentationDock() {
 }
 
 beforeEach(() => {
+  window.sessionStorage.clear()
   loadOwnCallNotes.mockReset()
   loadOwnCallNotes.mockResolvedValue([])
 })
