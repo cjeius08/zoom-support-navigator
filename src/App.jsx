@@ -707,7 +707,6 @@ export default function App() {
         onCommandClose={() => setCommandOpen(false)}
         onCommandSelect={selectCommandResult}
         notificationCount={notifications.unread}
-        onDashboardUpdates={() => navigate('updates')}
         onBack={goBack}
         canGoBack={navigationHistory.length > 0}
         onOpenReadinessResource={openReadinessResource}
@@ -724,7 +723,7 @@ export default function App() {
         onAvatarChange={async avatarId=>{await updateOwnAvatar(avatarId);setProfile(current=>({...current,avatar_id:avatarId}))}}
         onMeetOzzie={replayOzzieIntro}
         canMeetOzzie
-        onLogout={async()=>{clearCallRecovery();await signOut();setProfile(null);setNavigationHistory([]);setOzzieIntroOpen(false);setOzzieIntroReplay(false)}}
+        onLogout={async()=>{setFeedbackTarget(null);clearCallRecovery();await signOut();setProfile(null);setNavigationHistory([]);setOzzieIntroOpen(false);setOzzieIntroReplay(false)}}
       >{content}</AppShell>
       <OzzieWelcome
         open={ozzieIntroOpen}
