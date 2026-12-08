@@ -1257,7 +1257,7 @@ export function FeedbackQueue({ onOpenPage }) {
   };
   const roleOf = person => person ? person.role === "creator_admin" ? "Admin" : person.workspace_role === "lead" ? "Lead" : "Member" : teamState.loading ? "Loading role…" : "Role unavailable";
   const visible = items.filter(item => {
-    const matchStatus = filter === "all" || (filter === "active" ? activeStatuses.includes(item.status) : filter === "completed" ? !activeStatuses.includes(item.status) : item.status === filter);
+    const matchStatus = filter === "all" || (filter === "active" ? ["reviewing", "planned"].includes(item.status) : filter === "completed" ? !activeStatuses.includes(item.status) : item.status === filter);
     const haystack = [nameOf(item), item.what_noticed, item.suggested_change, item.page_label, item.process_id, item.type, item.status].join(" ").toLowerCase();
     return matchStatus && (type === "all" || item.type === type) && haystack.includes(query.trim().toLowerCase());
   }).sort((a, b) => (sort === "oldest" ? 1 : -1) * (new Date(a.created_at || 0) - new Date(b.created_at || 0)));
@@ -1326,14 +1326,14 @@ export function FeedbackQueue({ onOpenPage }) {
         </div>
         <div className="fb-inbox-toolbar">
           <label className="fb-inbox-search">Search reports<input type="search" value={query} placeholder="Search sender, issue or page…" onChange={event => { setQuery(event.target.value); setMobileDetail(false); }} /></label>
-          <label>Status<select value={filter} onChange={event => { setFilter(event.target.value); setMobileDetail(false); }}><option value="all">All statuses</option><option value="active">Active reports</option><option value="completed">Completed</option>{FEEDBACK_STATUSES.map(status => <option key={status} value={status}>{status}</option>)}</select></label>
+          <label>Status<select value={filter} onChange={event => { setFilter(event.target.value); setMobileDetail(false); }}><option value="all">All statuses</option><option value="active">In progress</option><option value="completed">Completed</option>{FEEDBACK_STATUSES.map(status => <option key={status} value={status}>{status}</option>)}</select></label>
           <label>Type<select value={type} onChange={event => { setType(event.target.value); setMobileDetail(false); }}><option value="all">All types</option>{types.map(value => <option key={value} value={value}>{displayLabel(value)}</option>)}</select></label>
           <label>Sort<select value={sort} onChange={event => setSort(event.target.value)}><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
         </div>
         <div className={"fb-inbox-grid" + (mobileDetail && filteredSelection ? " showing-detail" : "")}>
           <section className="fb-inbox-list" aria-label="Feedback reports list">
             <div className="fb-inbox-list-heading"><strong>Reports</strong><span>{visible.length} shown</span></div>
-            {visible.map(item => <button type="button" key={item.id} className="fb-inbox-row" aria-expanded={selectedId === item.id} aria-label={(selectedId === item.id ? "Collapse" : "Expand") + " feedback " + item.id} onClick={() => openReport(item)}>
+            {visible.map(item => <button type="button" key={item.id} className="fb-inbox-row" aria-expanded={!!filteredSelection && selectedId === item.id} aria-label={(filteredSelection && selectedId === item.id ? "Collapse" : "Expand") + " feedback " + item.id} onClick={() => openReport(item)}>
               <span className="fb-inbox-row-top">{reporterIdentity(item)}<span className={"fb-inbox-status status-" + item.status}>{item.status}</span></span>
               <span className="fb-inbox-preview">{item.what_noticed || "No description provided."}</span>
               <span className="fb-inbox-row-meta"><span>{displayLabel(item.type)} · {item.page_label || "Page unavailable"}{item.attachments?.length ? " · " + item.attachments.length + " files" : ""}</span><time dateTime={item.created_at || undefined}>{dateLabel(item.created_at)}</time></span>
