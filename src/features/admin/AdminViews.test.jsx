@@ -386,9 +386,10 @@ it('expands feedback, shows its submitter, and preserves the expanded item when 
   const { FeedbackQueue } = await import('./AdminViews')
   render(<FeedbackQueue onOpenPage={vi.fn()} />)
 
-  expect(await screen.findByText('agent_one')).toBeInTheDocument()
-  expect(screen.getByText('AO')).toBeInTheDocument()
-  expect(screen.getByText(/Member/)).toBeInTheDocument()
+  const reportList = screen.getByRole('region', { name: 'Feedback reports list' })
+  expect(await within(reportList).findByText('agent_one')).toBeInTheDocument()
+  expect(within(reportList).getByText('AO')).toBeInTheDocument()
+  expect(within(reportList).getByText('Member')).toBeInTheDocument()
 
   await user.click(screen.getByRole('button', { name: 'Expand feedback feedback-1' }))
   expect(screen.getAllByText('The full report text should be available after expanding this item.')).toHaveLength(2)
