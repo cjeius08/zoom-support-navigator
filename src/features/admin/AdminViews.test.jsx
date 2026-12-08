@@ -424,3 +424,25 @@ it('labels feedback with an unavailable reporter as Unknown submitter', async ()
 
   expect(await screen.findByText('Unknown submitter')).toBeInTheDocument()
 })
+
+it('filters the organized feedback list and opens only one report at a time', async () => {
+  const user = userEvent.setup()
+  loadTeam.mockResolvedValue([{ id:'agent-one', username:'Alice', initials:'AL', role:'agent' }, { id:'agent-two', username:'Bob', initials:'BO', role:'agent' }])
+  loadFeedback.mockResolvedValue([
+    { id:'report-a', type:'navigation', status:'new', reporter_user_id:'agent-one', what_noticed:'Search navigation is confusing', suggested_change:'Improve the search label', created_at:'2026-12-08T10:00:00Z', history:[] },
+    { id:'report-b', type:'content', status:'resolved', reporter_user_id:'agent-two', what_noticed:'Old resolved issue', suggested_change:'Completed correction', created_at:'2026-12-07T10:00:00Z', history:[] },
+  ])
+  const { FeedbackQueue } = await import('./AdminViews')
+  render(<FeedbackQueue />)
+  await screen.findByText('Search navigation is confusing')
+  await user.click(screen.getByRole('button', {name:'Expand feedback report-a'}))
+  expect(screen.getByText('Improve the search label')).toBeVisible()
+  await user.click(screen.getByRole('button', {name:'Expand feedback report-b'}))
+  expect(screen.queryByText('Improve the search label')).not.toBeInTheDocument()
+  expect(screen.getByText('Completed correction')).toBeVisible()
+  await user.click(screen.getByRole('button', {name:'New 1'}))
+  expect(screen.queryByText('Old resolved issue')).not.toBeInTheDocument()
+  expect(screen.getByText('Search navigation is confusing')).toBeVisible()
+  await user.type(screen.getByRole('searchbox', {name:'Search reports'}), 'unmatched')
+  expect(screen.getByText('No matching reports')).toBeVisible()
+})
