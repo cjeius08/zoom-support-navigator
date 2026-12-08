@@ -61,10 +61,13 @@ it('keeps all expandable sidebar groups in normal document flow with compact lab
   expect(css).toMatch(/\.topnav-menu > button\s*\{[^}]*grid-template-columns:\s*1rem minmax\(0, 1fr\)\s*!important/)
 })
 
-it('reserves a separate compact report button position when call notes are minimized', () => {
+it('groups all minimized tools in a shared top stack without moving the feedback shortcut', () => {
   const css = readFileSync(join(cwd(), 'src/features/shell/dualNavigation.css'), 'utf8')
-  expect(css).toMatch(/body:has\(\.app-shell-horizontal > \.documentation-dock-mini-chip\) \.global-feedback-fab\s*\{[^}]*right:\s*auto\s*!important[^}]*left:\s*max\(12px,[^}]*width:\s*44px\s*!important/)
-  expect(css).toMatch(/body:has\(\.ozzie-dual-nav > \.documentation-dock-mini-chip\) \.global-feedback-fab\s*\{[^}]*left:\s*calc\(12rem \+ 12px\)/)
+  expect(css).toMatch(/> \.documentation-dock\.documentation-dock-minimized\s*\{[^}]*top:\s*calc\(var\(--ozzie-minimized-tool-top\) \+ var\(--tool-stack-offset, 0rem\)\)[^}]*bottom:\s*auto\s*!important/)
+  expect(css).not.toMatch(/body:has\([^)]*documentation-dock-mini-chip[^)]*\) \.global-feedback-fab/)
+  expect(css).toContain('max-height:540px')
+  expect(css).toContain('var(--tool-stack-index, 0)')
+  expect(css).toContain('var(--ozzie-minimized-tool-space, 0rem)')
   render(<AppShell profile={{username:'agent',initials:'AG',role:'agent'}} />)
   expect(screen.getByRole('button', {name:'Report an issue'})).toHaveAttribute('title','Report an issue')
 })
