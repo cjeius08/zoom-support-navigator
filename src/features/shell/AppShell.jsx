@@ -127,7 +127,7 @@ function NavDropdown({ label, active = false, children }) {
   </details>
 }
 
-export function AppShell({ profile, children, onLogout, onAvatarChange, onPasswordChange, onMeetOzzie = () => {}, onDashboardSearch = () => {}, onDashboardUpdates = () => {}, commandOpen = false, commandRole = 'Host', onCommandClose = () => {}, onCommandSelect = () => {}, canMeetOzzie = false, currentView = 'navigator', onNavigate = () => {}, onBack = () => {}, canGoBack = false, onOpenReadinessResource = () => {}, onOpenMySavedNotes = () => {}, documentationHandoff = null, onDocumentationHandoffApplied = () => {}, callResetToken = 0, theme = 'day', onThemeChange = () => {}, onFeedback, reportContext = {}, avatars }) {
+export function AppShell({ profile, children, onLogout, onAvatarChange, onPasswordChange, onMeetOzzie = () => {}, onDashboardSearch = () => {}, notificationCount = 0, commandOpen = false, commandRole = 'Host', onCommandClose = () => {}, onCommandSelect = () => {}, canMeetOzzie = false, currentView = 'navigator', onNavigate = () => {}, onBack = () => {}, canGoBack = false, onOpenReadinessResource = () => {}, onOpenMySavedNotes = () => {}, documentationHandoff = null, onDocumentationHandoffApplied = () => {}, callResetToken = 0, theme = 'day', onThemeChange = () => {}, onFeedback, reportContext = {}, avatars }) {
   const [open, setOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [avatarOpen, setAvatarOpen] = useState(false)
@@ -319,8 +319,8 @@ export function AppShell({ profile, children, onLogout, onAvatarChange, onPasswo
           <button type="button" className="header-search-button" aria-label="Search Ozzie" onClick={onDashboardSearch}>
             <HeaderIcon type="search" /><span>Search Ozzie...</span>
           </button>
-          <button type="button" className="header-updates-button" aria-label="What's New and Updates" title="What's New and Updates" onClick={onDashboardUpdates}>
-            <HeaderIcon type="bell" />
+          <button type="button" className="header-updates-button ozzie-notification-bell" aria-label="Notifications" title={`${notificationCount} unread notifications`} onClick={event => navigateFromHeader(event, 'notifications')}>
+            <HeaderIcon type="bell" />{notificationCount > 0 && <span className="ozzie-notification-count" aria-hidden="true">{notificationCount > 99 ? '99+' : notificationCount}</span>}
           </button>
         </div>
 
@@ -357,6 +357,7 @@ export function AppShell({ profile, children, onLogout, onAvatarChange, onPasswo
         <button type="button" className="topnav-link" aria-label="Search from sidebar" onClick={event => { finishNav(event); onDashboardSearch() }}><HeaderIcon type="search"/>Search</button>
         <button type="button" className={`topnav-link ${currentView === 'my_saved_notes' ? 'active' : ''}`} aria-label="Open personal saved notes" aria-current={currentView === 'my_saved_notes' ? 'page' : undefined} onClick={event => { finishNav(event); onOpenMySavedNotes('') }}><Icon type="notes"/>Saved Notes</button>
 
+        <button type="button" className={`topnav-link ${currentView === 'notifications' ? 'active' : ''}`} aria-label="Open notifications" aria-current={currentView === 'notifications' ? 'page' : undefined} onClick={event => navigateFromHeader(event, 'notifications')}><HeaderIcon type="bell"/>Notifications{notificationCount > 0 ? ` (${notificationCount})` : ''}</button>
         <div className="ozzie-side-group-label">Workspaces</div>
         <button type="button" className={`topnav-link ${currentView === 'navigator' ? 'active' : ''}`} aria-label="Open support workspace" onClick={event => navigateFromHeader(event, 'navigator')}><HeaderIcon type="call"/>Support Workspace</button>
         <button type="button" className={`topnav-link ${currentView === 'flex_hub' ? 'active' : ''}`} aria-label="Open Flex Hub workspace" onClick={event => navigateFromHeader(event, 'flex_hub')}><Icon type="documentation"/>Flex Arbitration Hub</button>
@@ -385,9 +386,9 @@ export function AppShell({ profile, children, onLogout, onAvatarChange, onPasswo
         ><HeaderIcon type="readiness"/>Readiness Lab</button>
 
         <NavDropdown label="Reports" active={reportsActive}>
-          <button type="button" aria-label="Feedback" aria-current={currentView === 'feedback' ? 'page' : undefined} onClick={event => navigateFromHeader(event, 'feedback')}><Icon type="feedback" /><span><strong>Feedback</strong><small>Send an issue, suggestion, or workspace report.</small></span></button>
+          <button type="button" aria-label="Feedback" aria-current={currentView === 'feedback' ? 'page' : undefined} onClick={event => navigateFromHeader(event, 'feedback')}><Icon type="feedback" /><span><strong>My Feedback &amp; Messages</strong><small>Send and track your own feedback.</small></span></button>
           {isAdmin && <button type="button" aria-label="Usage Analytics" aria-current={currentView === 'usage' ? 'page' : undefined} onClick={event => navigateFromHeader(event, 'usage')}><Icon type="usage" /><span><strong>Usage Analytics</strong><small>Review workspace usage and activity.</small></span></button>}
-          {isAdmin && <button type="button" aria-label="Feedback Queue" aria-current={currentView === 'feedback_queue' ? 'page' : undefined} onClick={event => navigateFromHeader(event, 'feedback_queue')}><Icon type="feedback_queue" /><span><strong>Feedback Queue</strong><small>Review and manage submitted feedback.</small></span></button>}
+          {isAdmin && <button type="button" aria-label="Feedback Queue" aria-current={currentView === 'feedback_queue' ? 'page' : undefined} onClick={event => navigateFromHeader(event, 'feedback_queue')}><Icon type="feedback_queue" /><span><strong>Manage Feedback Reports</strong><small>Review all submitted feedback.</small></span></button>}
         </NavDropdown>
 
         {isAdmin && <NavDropdown label="Admin" active={adminActive}>
