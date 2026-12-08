@@ -227,42 +227,64 @@ html:is([data-theme="day"],[data-theme="night"]) .app-shell-horizontal.ozzie-dua
   }
 }
 
-/* Give the minimized call-documentation chip exclusive use of the bottom-right.
-   The report control is portal-mounted; scope via body rather than shell ancestry. */
-body:has(.app-shell-horizontal > .documentation-dock-mini-chip) .global-feedback-fab {
-  right: auto !important;
-  left: max(12px, env(safe-area-inset-left)) !important;
-  bottom: max(12px, env(safe-area-inset-bottom)) !important;
-  width: 44px !important;
-  min-width: 44px !important;
-  height: 44px !important;
-  min-height: 44px !important;
-  box-sizing: border-box;
-  padding: 0 !important;
-  gap: 0 !important;
+/* All minimized live tools share one upper-right stack. Keep the feedback
+   shortcut in its original bottom-right position, independent of tool state. */
+.app-shell-horizontal.ozzie-dual-nav {
+  --ozzie-minimized-tool-top: calc(var(--ozzie-top-height, 4.2rem) + 12px);
+  --ozzie-minimized-tool-width: min(196px, calc(100vw - 24px));
+  --ozzie-minimized-tool-height: 3.5rem;
 }
-body:has(.app-shell-horizontal > .documentation-dock-mini-chip) .global-feedback-fab > strong {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  padding: 0 !important;
-  margin: -1px !important;
+html:is([data-theme="day"],[data-theme="night"]) .app-shell-horizontal.ozzie-dual-nav > .documentation-dock.documentation-dock-minimized {
+  position: fixed !important;
+  top: calc(var(--ozzie-minimized-tool-top) + var(--tool-stack-offset, 0rem)) !important;
+  right: max(12px, env(safe-area-inset-right)) !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: var(--ozzie-minimized-tool-width) !important;
+  min-width: 0 !important;
+  max-width: calc(100vw - 24px) !important;
+  height: var(--ozzie-minimized-tool-height) !important;
+  min-height: 0 !important;
+  max-height: var(--ozzie-minimized-tool-height) !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
   overflow: hidden !important;
-  clip: rect(0,0,0,0) !important;
-  white-space: nowrap !important;
+  transform: none !important;
+  transition: top .16s ease !important;
 }
-@media (min-width:1151px) and (hover:hover) and (pointer:fine) {
-  body:has(.ozzie-dual-nav > .documentation-dock-mini-chip) .global-feedback-fab {
-    left: calc(12rem + 12px) !important;
+html:is([data-theme="day"],[data-theme="night"]) .ozzie-dual-nav > .documentation-dock-minimized .documentation-dock-restore {
+  justify-content: flex-start !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  padding: .4rem .6rem !important;
+}
+html:is([data-theme="day"],[data-theme="night"]) .ozzie-dual-nav > .documentation-dock-minimized .documentation-dock-restore > span:first-child {
+  display: grid !important;
+  min-width: 0 !important;
+  text-align: left;
+}
+.ozzie-dual-nav > .documentation-dock-minimized .documentation-dock-restore :is(strong,small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html:is([data-theme="day"],[data-theme="night"]) .ozzie-dual-nav > .documentation-dock-minimized .documentation-dock-restore > span[aria-hidden="true"] { display: none !important; }
+html:is([data-theme="day"],[data-theme="night"]) .ozzie-dual-nav > .documentation-dock-minimized .documentation-dock-restore::after { content: none !important; }
+.ozzie-dual-nav > .documentation-dock-minimized .documentation-dock-close { margin-right: 4px !important; }
+@media (max-width:800px),(hover:none) and (pointer:coarse) {
+  .app-shell-horizontal.ozzie-dual-nav { --ozzie-minimized-tool-top: 5.5rem; --ozzie-minimized-tool-width: min(176px, calc(100vw - 24px)); }
+}
+/* Short windows use a single horizontal row instead of pushing chips down
+   toward the bottom controls. Each tool keeps a full restore/close target. */
+@media (max-height:540px) {
+  .app-shell-horizontal.ozzie-dual-nav { --ozzie-minimized-tool-width: min(196px, calc((100vw - 48px) / 3)); }
+  html:is([data-theme="day"],[data-theme="night"]) .app-shell-horizontal.ozzie-dual-nav > .documentation-dock.documentation-dock-minimized {
+    top: var(--ozzie-minimized-tool-top) !important;
+    right: calc(12px + var(--tool-stack-index, 0) * (var(--ozzie-minimized-tool-width) + 8px)) !important;
+    transition: right .16s ease !important;
   }
+  .ozzie-dual-nav > .documentation-dock-minimized .documentation-dock-restore { padding-inline: .3rem !important; }
 }
-@media (min-width:801px) and (max-width:1150px) and (hover:hover) and (pointer:fine) {
-  body:has(.ozzie-dual-nav > .documentation-dock-mini-chip) .global-feedback-fab {
-    left: calc(10rem + 12px) !important;
-  }
-}
-@media (max-width:280px) {
-  .app-shell-horizontal > .documentation-dock.documentation-dock-mini-chip {
-    width: min(196px, calc(100vw - 80px)) !important;
-  }
-}
+@media (prefers-reduced-motion:reduce) { .ozzie-dual-nav > .documentation-dock-minimized {transition:none!important} }
