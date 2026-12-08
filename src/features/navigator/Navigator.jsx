@@ -551,46 +551,7 @@ export function Navigator({ theme = 'day', onThemeChange = () => {}, isAdmin = f
     : 'Ready for a new caller'
 
   return <section className={`navigator${searchMode === "answers" ? " navigator-answer-first" : ""}`} id="navigator" aria-label="Support Navigator">
-    <DashboardWelcome
-      username={profile?.username || ''}
-      roleLabel={isAdmin ? 'Admin' : profile?.workspace_role === 'lead' ? 'Lead' : 'Member'}
-      isAdmin={isAdmin}
-      onOpenFeedback={onOpenFeedback}
-      onOpenUpdates={onOpenUpdates}
-      onSearch={() => searchInputRef.current?.focus()}
-      onOpenTraining={onOpenTraining}
-      onOpenFavorites={onOpenFavorites}
-    />
-    <div className="home-utilities-row" aria-label="Home display controls">
-      <div className="home-appearance-toggle" role="group" aria-label="Display mode">
-        <button type="button" aria-label="Day Mode" title="Day Mode" aria-pressed={theme === 'day'} onClick={() => onThemeChange('day')}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M19.07 4.93l-1.41 1.41M6.34 17.66l-1.41 1.41"/></svg>
-          <span>Day</span>
-        </button>
-        <button type="button" aria-label="Night Mode" title="Night Mode" aria-pressed={theme === 'night'} onClick={() => onThemeChange('night')}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.3A9 9 0 0 1 9.7 3.2 9 9 0 1 0 20.8 14.3Z"/></svg>
-          <span>Night</span>
-        </button>
-      </div>
-      {isAdmin && <LiveVisitors />}
-    </div>
-    <section className="navigator-session-bar" aria-label="Current call session">
-      <div>
-        <small>Current call</small>
-        <strong>{callContextSummary}</strong>
-      </div>
-      <div className="navigator-role-switch" aria-label="Caller role">
-        <span>Caller role</span>
-        <div>
-          <button type="button" aria-pressed={callContext.role === 'Host'} onClick={() => selectCallerRole('Host')}>Host / Arbitrator</button>
-          <button type="button" aria-pressed={callContext.role === 'Participant'} onClick={() => selectCallerRole('Participant')}>Participant</button>
-        </div>
-      </div>
-      {callContext.status === 'active' && <button type="button" className="navigator-new-call-button" onClick={() => setNewCallConfirmOpen(true)}>
-        New Call
-      </button>}
-    </section>
-
+    <DashboardWelcome isAdmin={isAdmin} onOpenUpdates={onOpenUpdates} bannerOnly />
     <section className="navigator-top-workspace" aria-label="Live support workspace">
       <section className="smart-search-card" aria-labelledby="smart-search-title">
         <div className="smart-search-heading">
@@ -710,6 +671,36 @@ export function Navigator({ theme = 'day', onThemeChange = () => {}, isAdmin = f
         expanded={callFlowExpanded}
         onExpandedChange={setCallFlowExpanded}
       />
+    </section>
+
+    <div className="home-utilities-row" aria-label="Home display controls">
+      <div className="home-appearance-toggle" role="group" aria-label="Display mode">
+        <button type="button" aria-label="Day Mode" title="Day Mode" aria-pressed={theme === 'day'} onClick={() => onThemeChange('day')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M19.07 4.93l-1.41 1.41M6.34 17.66l-1.41 1.41"/></svg>
+          <span>Day</span>
+        </button>
+        <button type="button" aria-label="Night Mode" title="Night Mode" aria-pressed={theme === 'night'} onClick={() => onThemeChange('night')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.3A9 9 0 0 1 9.7 3.2 9 9 0 1 0 20.8 14.3Z"/></svg>
+          <span>Night</span>
+        </button>
+      </div>
+      {isAdmin && <LiveVisitors />}
+    </div>
+    <section className="navigator-session-bar" aria-label="Current call session">
+      <div>
+        <small>Current call</small>
+        <strong>{callContextSummary}</strong>
+      </div>
+      <div className="navigator-role-switch" aria-label="Caller role">
+        <span>Caller role</span>
+        <div>
+          <button type="button" aria-pressed={callContext.role === 'Host'} onClick={() => selectCallerRole('Host')}>Host / Arbitrator</button>
+          <button type="button" aria-pressed={callContext.role === 'Participant'} onClick={() => selectCallerRole('Participant')}>Participant</button>
+        </div>
+      </div>
+      {callContext.status === 'active' && <button type="button" className="navigator-new-call-button" onClick={() => setNewCallConfirmOpen(true)}>
+        New Call
+      </button>}
     </section>
 
     {callFlowExpanded && <LiveCallFlowDetails onClose={() => setCallFlowExpanded(false)} />}
@@ -918,6 +909,17 @@ export function Navigator({ theme = 'day', onThemeChange = () => {}, isAdmin = f
         </>}
       </div>
     </section>
+    <DashboardWelcome
+      hideBanner
+      username={profile?.username || ''}
+      roleLabel={isAdmin ? 'Admin' : profile?.workspace_role === 'lead' ? 'Lead' : 'Member'}
+      isAdmin={isAdmin}
+      onOpenFeedback={onOpenFeedback}
+      onOpenUpdates={onOpenUpdates}
+      onSearch={() => searchInputRef.current?.focus()}
+      onOpenTraining={onOpenTraining}
+      onOpenFavorites={onOpenFavorites}
+    />
     <section className="home-sandbox-launch" aria-labelledby="home-sandbox-title">
       <div className="home-sandbox-copy">
         <p className="eyebrow">Interactive practice</p>
