@@ -17,6 +17,7 @@ const PAGES = [
   { id: 'process_documents', title: 'Process Documents', description: 'Official process source pages', keywords: 'source library process' },
   { id: 'flex_hub', title: 'Flex Arbitration Hub', description: 'Onboarding, scheduling and program references', keywords: 'PMI meeting rules credentials' },
   { id: 'updates', title: 'What’s New / Updates', description: 'Recent Ozzie improvements', keywords: 'changes announcements release' },
+  { id: 'notifications', title: 'Notifications', description: 'Unread feedback replies and private messages', keywords: 'notifications bell inbox unread' },
   { id: 'feedback', title: 'Submit Feedback', description: 'Report a problem or suggest an improvement', keywords: 'bug issue report' },
   { id: 'admin', title: 'Admin Home', description: 'Workspace administration', adminOnly: true, keywords: 'manage admin' },
   { id: 'team', title: 'Team Management', description: 'User roles and account management', adminOnly: true, keywords: 'users leads agents access' },
