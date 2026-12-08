@@ -35,7 +35,7 @@ describe('Screenshot QA correction — separate owls and safe navigation control
     render(<AppShell profile={{username:'sample_user',initials:'SU',role:'agent'}}/>)
     const account = screen.getByRole('button',{name:'sample_user account'})
     const search = screen.getByRole('button',{name:'Search Ozzie'})
-    const bell = screen.getByRole('button',{name:"What's New and Updates"})
+    const bell = screen.getByRole('button',{name:'Notifications'})
     const rail = account.closest('.ozzie-header-right-rail')
     expect(rail).toBeInTheDocument()
     expect(rail).toContainElement(search)
