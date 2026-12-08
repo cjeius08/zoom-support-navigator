@@ -2,10 +2,17 @@ import { supabase } from './supabaseClient'
 import { validateAttachments } from '../features/feedback/attachmentRules'
 
 const BUCKET = 'zoom-private-feedback'
-export async function currentFeedbackUser() {
+export async function currentFeedbackUser(expectedUserId) {
+  if (!supabase) throw new Error('Feedback connection is unavailable. Please retry.')
   const { data, error } = await supabase.auth.getUser()
-  if (error) throw error
-  if (!data?.user?.id) throw new Error('You must be signed in.')
+  if (error || !data?.user?.id) {
+    // Do not impersonate the displayed profile if the authenticated session is lost.
+    if (error && !['AuthSessionMissingError', 'AuthApiError'].includes(error.name)) throw error
+    throw new Error('Your secure session could not be verified. Sign in again in this browser and retry. Your feedback has not been submitted.')
+  }
+  if (expectedUserId && data.user.id !== expectedUserId) {
+    throw new Error('The signed-in account changed in another tab. Refresh Ozzie before submitting feedback.')
+  }
   return data.user.id
 }
 
