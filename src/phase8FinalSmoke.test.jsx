@@ -86,7 +86,7 @@ it('keeps the creator-admin surface complete', () => {
   expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('Admin Home')
   expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('Team Management')
   expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('Usage Analytics')
-  expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('Feedback Queue')
+  expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('Manage Feedback Reports')
 })
 
 it('hides Back on Dashboard and keeps it available on inner pages across desktop and mobile', async () => {
