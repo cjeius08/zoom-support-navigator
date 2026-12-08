@@ -6,6 +6,7 @@ import { getBundledAvatarRecords } from './features/profile/avatarCatalog'
 import { loadAvatarLibrary } from './lib/avatarLibraryApi'
 import { ActivateAccountForm } from './features/auth/ActivateAccountForm'
 import { submitFeedback } from './lib/feedbackApi'
+import { clearCallRecovery } from './lib/callDraftRecovery'
 import { Navigator } from './features/navigator/Navigator'
 import { AppShell } from './features/shell/AppShell'
 import { AdminHome, FeedbackQueue, TeamManagement, UsageAnalytics } from './features/admin/AdminViews'
@@ -612,7 +613,7 @@ export default function App() {
       }}>Sign out instead</button>
     </section>
   </main>
-  if (profile?.must_change_password) return <ForcePasswordChange onChange={async password => { await changeOwnPassword(password); setProfile(await getCurrentProfile()) }} onLogout={async () => { await signOut(); setProfile(null) }} />
+  if (profile?.must_change_password) return <ForcePasswordChange onChange={async password => { await changeOwnPassword(password); setProfile(await getCurrentProfile()) }} onLogout={async () => { clearCallRecovery(); await signOut(); setProfile(null) }} />
   if (profile) {
     const content = view === 'navigator'
       ? <Navigator
@@ -709,7 +710,7 @@ export default function App() {
         onAvatarChange={async avatarId=>{await updateOwnAvatar(avatarId);setProfile(current=>({...current,avatar_id:avatarId}))}}
         onMeetOzzie={replayOzzieIntro}
         canMeetOzzie
-        onLogout={async()=>{await signOut();setProfile(null);setNavigationHistory([]);setOzzieIntroOpen(false);setOzzieIntroReplay(false)}}
+        onLogout={async()=>{clearCallRecovery();await signOut();setProfile(null);setNavigationHistory([]);setOzzieIntroOpen(false);setOzzieIntroReplay(false)}}
       >{content}</AppShell>
       <OzzieWelcome
         open={ozzieIntroOpen}
