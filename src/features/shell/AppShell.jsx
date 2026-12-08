@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { readLiveTools, writeLiveTools } from '../../lib/callDraftRecovery'
 import { assetUrl } from '../../lib/assetUrl'
 import { OzzieBrandImage } from '../../components/OzzieBrandImage'
 import { avatarUrl } from '../profile/avatarCatalog'
@@ -136,11 +137,8 @@ export function AppShell({ profile, children, onLogout, onAvatarChange, onPasswo
   const [profileError, setProfileError] = useState('')
   const [profileErrorField, setProfileErrorField] = useState('')
   const [passwordSaving, setPasswordSaving] = useState(false)
-  const [liveTools, setLiveTools] = useState({
-    documentation: 'closed',
-    scope_check: 'closed',
-    readiness: 'closed',
-  })
+  const [liveTools, setLiveTools] = useState(() => readLiveTools(profile.id))
+  useEffect(() => { writeLiveTools(profile.id, liveTools) }, [profile.id, liveTools])
   const [compactNav, setCompactNav] = useState(usesCompactNavigation)
   useEffect(() => {
     if (!documentationHandoff?.id) return
@@ -158,6 +156,7 @@ export function AppShell({ profile, children, onLogout, onAvatarChange, onPasswo
   const isAdmin = profile.role === 'creator_admin'
   const accountRoleLabel = isAdmin ? 'Admin' : profile.workspace_role === 'lead' ? 'Lead' : 'Member'
   const style = {
+    '--ozzie-minimized-tool-space': `${Object.values(liveTools).filter(state => state === 'minimized').length * 4.25}rem`,
     '--workspace-image': `url(${assetUrl(theme === 'night' ? 'assets/ozzie-night-library.png' : 'assets/ozzie-day-office.png')})`,
   }
   const visibleLastUpdated = lastUpdatedForAudience(isAdmin)
@@ -442,6 +441,7 @@ export function AppShell({ profile, children, onLogout, onAvatarChange, onPasswo
       prefill={documentationHandoff}
       onPrefillApplied={onDocumentationHandoffApplied}
       resetToken={callResetToken}
+      recoveryUserId={profile.id}
       onMinimize={() => toggleLiveToolMinimized('documentation')}
       onClose={() => closeLiveTool('documentation')}
     />
