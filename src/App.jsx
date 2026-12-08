@@ -67,6 +67,7 @@ import './features/training/trainingReadability.css'
 import './features/shell/workspaceMotion.css'
 import './features/navigator/batch1MobileAcceptance.css'
 import './features/training/floatingCallDocumentation.css'
+import './features/shell/dualNavigation.css'
 
 // GitHub Pages serves public assets; emergency 404 is a UI restriction only.
 // For actual origin-level privacy, migrate to a host with server-side access control.
