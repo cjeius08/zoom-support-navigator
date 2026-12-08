@@ -4,7 +4,7 @@ export const CONSOLE_METADATA = data.metadata
 export const UPDATES = data.updates
 
 export function updatesForAudience(isAdmin = false) {
-  return UPDATES.filter(entry => entry.audience !== 'admin' || isAdmin)
+  return UPDATES.filter(entry => entry.audience === 'all' || (isAdmin === true && entry.audience === 'admin'))
 }
 
 export function lastUpdatedForAudience(isAdmin = false) {
