@@ -193,3 +193,36 @@ html:is([data-theme="day"],[data-theme="night"]) .app-shell-horizontal.ozzie-dua
     overflow-y: auto !important;
   }
 }
+
+/* Breathing room for the approved single-row desktop header. */
+@media (min-width:801px) and (hover:hover) and (pointer:fine) {
+  .ozzie-dual-nav {--ozzie-top-height:4.35rem}
+  html:is([data-theme="day"],[data-theme="night"]) .app-shell-horizontal.ozzie-dual-nav .app-header-brand-row {
+    grid-template-columns:var(--ozzie-rail-width) minmax(0,1fr) auto!important;
+    column-gap: .75rem!important; padding:0 1.1rem 0 0!important;
+  }
+  html:is([data-theme="day"],[data-theme="night"]) .app-shell-horizontal.ozzie-dual-nav .ozzie-workspace-top {
+    align-items:center; gap:.45rem; padding:.4rem .2rem; min-height:0;
+    overflow-x:auto; scrollbar-width:thin;
+  }
+  html:is([data-theme="day"],[data-theme="night"]) .app-shell-horizontal.ozzie-dual-nav .ozzie-workspace-top button {
+    font-size:.9rem!important; min-height:2.75rem; gap:.55rem; padding:.52rem .8rem;
+    line-height:1.25; flex:0 0 auto;
+  }
+  html:is([data-theme="day"],[data-theme="night"]) .app-shell-horizontal.ozzie-dual-nav .ozzie-header-right-rail {
+    gap:.65rem!important; padding-left:.65rem; border-left:1px solid var(--ref-border);
+  }
+  html:is([data-theme="day"],[data-theme="night"]) .app-shell-horizontal.ozzie-dual-nav .ozzie-header-actions {gap:.4rem!important}
+}
+@media (min-width:801px) and (max-width:1180px) and (hover:hover) and (pointer:fine) {
+  .ozzie-dual-nav {--ozzie-top-height:6.6rem}
+  html:is([data-theme="day"],[data-theme="night"]) .app-shell-horizontal.ozzie-dual-nav .app-header-brand-row {
+    grid-template-columns:minmax(0,1fr) auto!important;
+    grid-template-rows:3.2rem 3.4rem!important; padding:0 .8rem!important;
+  }
+  html:is([data-theme="day"],[data-theme="night"]) .app-shell-horizontal.ozzie-dual-nav .ozzie-brand-dock {grid-column:1;grid-row:1;margin:0!important}
+  html:is([data-theme="day"],[data-theme="night"]) .app-shell-horizontal.ozzie-dual-nav .ozzie-header-right-rail {grid-column:2;grid-row:1;border-left:0}
+  html:is([data-theme="day"],[data-theme="night"]) .app-shell-horizontal.ozzie-dual-nav .ozzie-workspace-top {
+    grid-column:1/-1; grid-row:2; border-top:1px solid var(--ref-border); padding:.25rem 0;
+  }
+}
