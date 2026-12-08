@@ -20,7 +20,7 @@ export function FeedbackInbox() {
     let active = true
     Promise.all([currentFeedbackUser(), loadOwnFeedback()]).then(([userId, reports]) => {
       if (active) setState({ loading: false, userId, reports, error: '' })
-    }).catch(error => { if (active) setState(current => ({ ...current, loading: false, error: error.message || 'Could not load your reports.' })) })
+    }).catch(error => { if (active) setState({ loading: false, userId: '', reports: [], error: error.message || 'Could not load your reports.' }) })
     return () => { active = false }
   }, [revision])
 
