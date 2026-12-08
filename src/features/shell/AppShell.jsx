@@ -295,7 +295,7 @@ export function AppShell({ profile, children, onLogout, onAvatarChange, onPasswo
           <OzzieBrandImage variant="full" />
         </div>
 
-        <nav className="ozzie-workspace-top" aria-label="Workspace navigation">
+        <nav className="ozzie-workspace-top" aria-label="Workspace navigation" hidden={compactNav}>
           <button type="button" className={currentView === 'navigator' ? 'selected' : ''} aria-current={currentView === 'navigator' ? 'page' : undefined} onClick={event => navigateFromHeader(event, 'navigator')}><HeaderIcon type="call"/>Support Workspace</button>
           <button type="button" className={['favorites','process_documents','flex_hub'].includes(currentView) ? 'selected' : ''} aria-current={currentView === 'process_documents' ? 'page' : undefined} onClick={event => navigateFromHeader(event, 'process_documents')}><HeaderIcon type="knowledge"/>Knowledge &amp; Guides</button>
           <button type="button" className={currentView === 'training' ? 'selected' : ''} aria-current={currentView === 'training' ? 'page' : undefined} onClick={event => navigateFromHeader(event, 'training')}><HeaderIcon type="training"/>Training</button>
@@ -353,7 +353,7 @@ export function AppShell({ profile, children, onLogout, onAvatarChange, onPasswo
           className={`topnav-link ${currentView === 'navigator' ? 'active' : ''}`}
           aria-current={currentView === 'navigator' ? 'page' : undefined}
           onClick={event => navigateFromHeader(event, 'navigator')}
-         aria-label="Dashboard"
+          aria-label="Dashboard"
         ><HeaderIcon type="dashboard"/>Home</button>
         <button type="button" className="topnav-link" aria-label="Search from sidebar" onClick={event => { finishNav(event); onDashboardSearch() }}><HeaderIcon type="search"/>Search</button>
         <button type="button" className={`topnav-link ${currentView === 'my_saved_notes' ? 'active' : ''}`} aria-label="Open personal saved notes" aria-current={currentView === 'my_saved_notes' ? 'page' : undefined} onClick={event => { finishNav(event); onOpenMySavedNotes('') }}><Icon type="notes"/>Saved Notes</button>
