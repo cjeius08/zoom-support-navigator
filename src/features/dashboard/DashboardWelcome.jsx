@@ -16,14 +16,13 @@ function DashIcon({ type }) {
 
 function UpdateCard({ entry, index, onOpenUpdates }) {
   return <article className="dashboard-banner-item">
+    <span className="dashboard-banner-tag">{index === 0 ? 'Latest' : 'Update'}</span>
+    <div className="dashboard-banner-copy">
+      <h3>{entry.title}</h3>
+      <time dateTime={entry.date}>{formatConsoleDate(entry.date, { short: true })}</time>
+    </div>
     <button type="button" className="dashboard-banner-link" title={entry.title} onClick={onOpenUpdates}
-      aria-label={`Read full release notes for ${entry.title}`}>
-      <span className="dashboard-banner-tag">{index === 0 ? 'Latest' : 'Update'}</span>
-      <span className="dashboard-banner-copy">
-        <h3>{entry.title}</h3>
-        <time dateTime={entry.date}>{formatConsoleDate(entry.date, { short: true })}</time>
-      </span>
-    </button>
+      aria-label={`Read full release notes for ${entry.title}`} />
   </article>
 }
 
