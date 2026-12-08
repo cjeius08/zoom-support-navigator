@@ -12,15 +12,14 @@
     {
       "id": "private-feedback-messages-20261208",
       "date": "2026-12-08",
-      "area": "Feedback / My Messages / Admin Feedback Queue",
+      "area": "Feedback / My Messages",
       "audience": "all",
       "title": "Private Feedback Replies and File Attachments",
-      "changed": "Members can attach multiple files to feedback, access My Messages, and exchange private replies or direct messages with the workspace administrator. Authorized administrators can reply to a feedback report or start a direct conversation. Files are private authenticated downloads, with up to 10 files per submission, 10 MB per file and 50 MB combined. Redact confidential customer and call details before attaching files. Refresh messages manually to check for replies. The admin Feedback Queue now separates report review from direct messages, with searchable reports, status and type filters, sorting, one selected report at a time, and a responsive reading pane for attachments, private replies, and screen context. Members also get a refreshed Feedback & Messages workspace with searchable reports, plain-language status labels, separate direct messages, readable original report details, a focused message composer, and accessible Day/Night colors. Feedback submission now checks the actual signed-in identity and retries a recoverable session before sending. Call Documentation restores open/minimized state and the current draft after refresh in the same tab for the same account, with an eight-hour recovery limit and sign-out cleanup. Saved notes remain securely stored in your account.",
+      "changed": "Members can attach multiple files to feedback, access My Messages, and exchange private replies or direct messages with the workspace administrator. Files are private authenticated downloads, with up to 10 files per submission, 10 MB per file and 50 MB combined. Redact confidential customer and call details before attaching files. Refresh messages manually to check for replies. Members get a refreshed Feedback & Messages workspace with searchable reports, plain-language status labels, separate direct messages, readable original report details, a focused message composer, and accessible Day/Night colors. Feedback submission now checks the actual signed-in identity and retries a recoverable session before sending. Call Documentation restores open/minimized state and the current draft after refresh in the same tab for the same account, with an eight-hour recovery limit and sign-out cleanup. Saved notes remain securely stored in your account.",
       "checks": [
-        "Submit feedback with PNG and JPG attachments and confirm the original report remains available.",
-        "Open My Messages and reply to the administrator.",
-        "Verify that another member cannot access the conversation or its attachments.",
-        "Verify file limits and authenticated downloads."
+        "Submit feedback with PNG and JPG attachments.",
+        "Open My Messages to track reports and exchange private replies.",
+        "Check attachment downloads and file limits."
       ]
     },
     {
@@ -29,10 +28,10 @@
       "area": "Workspace Navigation / Dashboard",
       "audience": "all",
       "title": "Easier Navigation — Sidebar and Workspace Tabs",
-      "changed": "Ozzie now uses a persistent desktop sidebar for Home, Search, Saved Notes, support, Flex Arbitration Hub and training, with direct top navigation tabs for Support Workspace, Knowledge & Guides, Training and Updates. Settings and existing Call Flow, Knowledge, Readiness Lab, Reports and role-restricted Admin tools remain available. The moving announcements banner is followed immediately by support search and the approved call flow; optional welcome and practice panels are moved below the support library. On narrow and touch screens the existing Menu opens navigation without taking up permanent content width. Expanded sidebar groups now use compact labels and reserve their own space, so Call Flow, Knowledge, Reports, Admin and Settings do not overlap. The top bar has more space between controls and reflows into two rows on compact desktop widths. Minimized Call Documentation, Scope Check and Readiness Lab share the upper-right tool stack, with a compact horizontal row in short windows. The bottom-right Live Call Flow tracker adjusts to available space and Report an Issue stays in its original position. Authentication, approved support procedures, reporting and saved data remain unchanged.",
+      "changed": "Ozzie now uses a persistent desktop sidebar for Home, Search, Saved Notes, support, Flex Arbitration Hub and training, with direct top navigation tabs for Support Workspace, Knowledge & Guides, Training and Updates. Settings and existing Call Flow, Knowledge, Readiness Lab, Reports and other available tools remain available. The moving announcements banner is followed immediately by support search and the approved call flow; optional welcome and practice panels are moved below the support library. On narrow and touch screens the existing Menu opens navigation without taking up permanent content width. Expanded sidebar groups now use compact labels and reserve their own space, so Call Flow, Knowledge, Reports and Settings do not overlap. The top bar has more space between controls and reflows into two rows on compact desktop widths. Minimized Call Documentation, Scope Check and Readiness Lab share the upper-right tool stack, with a compact horizontal row in short windows. The bottom-right Live Call Flow tracker adjusts to available space and Report an Issue stays in its original position. Authentication, approved support procedures, reporting and saved data remain unchanged.",
       "checks": [
         "Open each top navigation tab and sidebar shortcut and confirm it reaches the existing destination.",
-        "Verify Settings, Call Documentation and saved notes are available, and Admin tools remain role-restricted.",
+        "Verify Settings, Call Documentation and saved notes are available.",
         "Verify the banner and support workspace appear above welcome and practice panels.",
         "Check Day/Night themes, keyboard navigation, minimized browser and mobile Menu.",
         "Expand each sidebar group; verify labels wrap cleanly and following navigation items remain reachable without overlap."
@@ -44,7 +43,7 @@
       "area": "Dashboard / What’s New / Support Workspace",
       "audience": "all",
       "title": "Cleaner Dashboard — Updates Banner and Direct Support Access",
-      "changed": "The dashboard replaces the large What’s New cards with a compact, automatically rotating banner with manual navigation, pause and reduced-motion support. Duplicate Quick Access cards are removed so the existing live support workspace and approved guides are easier to reach. Training, feedback and favorites remain accessible through existing navigation. The normal sign-in flow is restored after the earlier temporary restriction; account permissions and approved support procedures are unchanged.",
+      "changed": "The dashboard replaces the large What’s New cards with a compact, automatically rotating banner with manual navigation, pause and reduced-motion support. Duplicate Quick Access cards are removed so the existing live support workspace and approved guides are easier to reach. Training, feedback and favorites remain accessible through existing navigation. The normal sign-in flow remains available.",
       "checks": [
         "Open the dashboard and use the previous, next and pause controls in What’s New.",
         "Open an announcement or View All Updates and verify release notes remain accessible.",
@@ -53,19 +52,26 @@
       ]
     },
     {
+      "id": "admin-feedback-inbox-20261208",
+      "date": "2026-12-08",
+      "area": "Admin / Feedback Queue",
+      "audience": "admin",
+      "title": "Organized Admin Feedback Queue and Private Messaging",
+      "changed": "The admin Feedback Queue separates report review from direct messages, with searchable reports, status and type filters, sorting, one selected report at a time, attachments, private replies and captured context. Authorized administrators can reply to a report or start a direct conversation.",
+      "checks": [
+        "Review report filters and private replies as an administrator.",
+        "Verify Member and Lead accounts cannot access the Admin Feedback Queue."
+      ]
+    },
+    {
       "id": "emergency-404-admin-only-20261205",
       "date": "2026-12-05",
       "area": "Site Access / Emergency Maintenance",
-      "audience": "all",
+      "audience": "admin",
       "title": "Temporary Unavailable Page — Admin Workspace Only",
       "changed": "During emergency maintenance, the public Ozzie address shows a plain, non-interactive 404 Page Not Found screen, even with a saved session. All public login, account switching and activation controls are removed. A separate administrator entry opens the existing username/password login and still requires the verified creator_admin role to access the original workspace. Account switching is available only at the administrator entry. This remains a client-side access gate on public static hosting, not an HTTP 404 or server-side private hosting. No Supabase records, password rules, approved guides or call notes changed.",
-      "checks": [
-        "Open the ordinary URL in a new browser and with saved member or admin sessions. Confirm the plain 404 contains no buttons, links or app navigation.",
-        "Open the administrator entry and confirm existing credentials and creator_admin role are required; members cannot enter.",
-        "Confirm full workspace and Call Documentation remain available after authorized admin sign-in.",
-        "Confirm public account activation remains hidden and existing passwords are unchanged.",
-        "Review the static hosting limitations; public assets and backend authorization are not changed."
-      ]
+      "checks": [],
+      "status": "historical"
     },
     {
       "id": "ozzie-search-v2-natural-language-20261113",
@@ -92,8 +98,7 @@
       "checks": [
         "On Dashboard, search 'Windows desktop walkthrough', 'Flex SP Site Overview', and 'Easier Knowledge Navigation'; click an Other matches across Ozzie result and verify it opens the correct resource.",
         "Open Command Center using Ctrl+K and search the same topics, plus 'Opening Greeting' and 'Flex Arbitration Hub Agent Reference Guide'.",
-        "Search 'no host controls', 'cant share', 'Recording' and 'mic not working' to verify existing approved role-aware troubleshooting answers remain prioritized.",
-        "As a Member, search saved notes, team management, admin release announcements, and manual document sharing. Verify only authorized page links and approved or clearly pending reference entries appear."
+        "Search 'no host controls', 'cant share', 'Recording' and 'mic not working' to verify existing approved role-aware troubleshooting answers remain prioritized."
       ]
     },
     {
@@ -113,15 +118,26 @@
     {
       "id": "floating-call-notes-owner-labels-20261106",
       "date": "2026-11-06",
-      "area": "Call Documentation / My Saved Notes / Admin Saved Notes",
+      "area": "Call Documentation / My Saved Notes",
       "audience": "all",
       "title": "Floating Call Documentation and Clearer Saved-Note Owners",
-      "changed": "Call Documentation is more compact and can be dragged, resized and minimized on desktop, with a smaller restore control and responsive mobile layout. An in-progress note is retained while the floating panel is minimized or navigation changes. My Saved Notes shows the signed-in owner's username; Admin Saved Notes displays the note owner prominently and includes an owner filter, including a safe label for missing profile information. No saved-note ownership, permissions, database records, or submission behavior was changed.",
+      "changed": "Call Documentation is more compact and can be dragged, resized and minimized on desktop, with a smaller restore control and responsive mobile layout. An in-progress note is retained while the floating panel is minimized or navigation changes. My Saved Notes shows the signed-in owner's username. No saved-note ownership, permissions, database records, or submission behavior was changed.",
       "checks": [
         "Open Call Documentation on desktop, drag the header, resize from the corner, minimize and restore; verify text stays readable and the draft remains.",
         "On mobile, verify the bottom-sheet layout and that floating controls do not obstruct the page.",
-        "In My Saved Notes, confirm Saved by shows the current signed-in account; in Admin Saved Notes verify the agent owner labels and filter, including All owners.",
+        "In My Saved Notes, confirm Saved by shows the current signed-in account.",
         "Confirm saved notes and reporting still work with their existing access permissions."
+      ]
+    },
+    {
+      "id": "admin-saved-notes-owner-labels-20261106",
+      "date": "2026-11-06",
+      "area": "Admin / Saved Notes",
+      "audience": "admin",
+      "title": "Clearer Admin Saved-Note Owners",
+      "changed": "Admin Saved Notes displays the note owner prominently and includes an owner filter, including a safe label for missing profile information. Existing ownership and permissions remain unchanged.",
+      "checks": [
+        "Verify the owner labels and All owners filter."
       ]
     },
     {
@@ -159,7 +175,7 @@
       "title": "Smooth Navigation — Quick Page and Tool Transitions",
       "changed": "Added subtle, short entrance transitions (about 160–220 ms) when opening Ozzie pages, Process Documents, reviewed lesson/device panels, navigation menus, and floating Call Documentation, Scope Check and Readiness Lab. Navigation works immediately without waiting for an effect. Live Call Documentation drafts, Scope Check selections and Readiness Lab progress remain mounted separately from the route content when switching pages. The animations do not change approved source documents, troubleshooting guidance, search results, authentication, data, or the original Home design. System reduced-motion preferences disable these animations.",
       "checks": [
-        "Navigate between Dashboard, Process Documents, Favorites, Training & Resources, Reports and available admin pages. Confirm the fade/slide is fast and each destination works immediately.",
+        "Navigate between Dashboard, Process Documents, Favorites, Training & Resources, and Reports. Confirm the fade/slide is fast and each destination works immediately.",
         "From any page open Call Documentation, enter a caller name, navigate to Process Documents, and verify the draft is still there; open Scope Check and return to Documentation.",
         "Minimize and restore Call Documentation, Scope Check and Readiness Lab. Confirm all content and progress are retained.",
         "In Training & Resources, switch Guided Visual Lessons and Device Walkthrough tabs; inspect smooth transitions and unchanged approved details.",
@@ -204,12 +220,9 @@
       "area": "Sign-In / Session Stability",
       "audience": "all",
       "title": "Session Stability — Fix for Unexpected Sign-Out",
-      "changed": "Fixed a database authorization issue where an incorrect password attempt could invalidate an existing signed-in agent's session. A failed login now updates its security counters without clearing the established active session. Successful sign-in from another browser or host still replaces the earlier session under the existing single-active-session policy. Admin account deactivation and password reset continue to revoke sessions as before. The login service also now checks that an authenticated session was recorded successfully before returning its tokens, preventing misleading sign-in success. This change affects authentication reliability, not passwords, personal data, approved scripts or process content.",
+      "changed": "Ozzie keeps your active session more reliable when a password attempt fails. Signing in successfully in another browser still replaces the earlier session.",
       "checks": [
-        "Sign in from a single hosting URL and confirm Ozzie stays connected during normal use.",
-        "Check that mistyping a password in another browser does not unexpectedly revoke the existing active session.",
-        "Remember: signing in successfully to GitHub Pages and Cloudflare concurrently still replaces the earlier session under the existing single-session policy.",
-        "Verify intentional admin deactivation and password reset still end access; report any remaining 401/403 errors with time and endpoint only."
+        "Sign in and confirm the workspace remains connected during normal use."
       ]
     },
     {
@@ -218,13 +231,37 @@
       "area": "Sign-in / Reliability",
       "audience": "all",
       "title": "Improved Sign-In Feedback & Safer Session Recovery",
-      "changed": "Ozzie now shows distinct sign-in stages (verifying credentials, establishing the secure session, opening the workspace), disables duplicate Sign In submissions while a request is pending, and displays an additional helpful message if the shared login service is slow. A temporary profile/session check failure no longer silently signs out the agent; Ozzie offers a retryable session-check screen instead. Opt-in troubleshooting using ?authdebug=1 reports only elapsed stage timings in the browser console, not passwords or other credentials. This is a frontend reliability/diagnostics update, not a confirmed fix for upstream Supabase service latency.",
+      "changed": "Ozzie now shows distinct sign-in stages (verifying credentials, establishing the secure session, opening the workspace), disables duplicate Sign In submissions while a request is pending, and displays an additional helpful message if the shared login service is slow. A temporary profile/session check failure no longer silently signs out the agent; Ozzie offers a retryable session-check screen instead.",
       "checks": [
         "Sign in once and observe the Signing In state and stage indicator; ensure repeated clicks cannot cause duplicate login attempts.",
         "On an intentionally slow connection, verify the delayed warning appears without auto-resubmission.",
         "If startup cannot reach the current profile, verify Retry session check works and does not automatically sign the agent out.",
-        "Compare login behavior between GitHub Pages and Cloudflare; they share the same Supabase login backend.",
         "Verify successful sign-in, role permissions, profile, call flow, and sign-out still behave as before."
+      ]
+    },
+    {
+      "id": "admin-signin-diagnostics-20261020",
+      "date": "2026-10-20",
+      "area": "Admin / Reliability",
+      "audience": "admin",
+      "title": "Sign-in diagnostic and hosting checks",
+      "changed": "Opt-in troubleshooting using ?authdebug=1 reports only elapsed stage timings, not credentials. This is a frontend diagnostics update, not a confirmed fix for upstream latency.",
+      "checks": [
+        "Compare sign-in behavior across hosting mirrors."
+      ]
+    },
+    {
+      "id": "admin-session-controls-20261020",
+      "date": "2026-10-20",
+      "area": "Admin / Authentication",
+      "audience": "admin",
+      "title": "Session authorization and revocation checks",
+      "changed": "Fixed a database authorization issue where an incorrect password attempt could invalidate an existing signed-in agent's session. A failed login now updates its security counters without clearing the established active session. Successful sign-in from another browser or host still replaces the earlier session under the existing single-active-session policy. Admin account deactivation and password reset continue to revoke sessions as before. The login service also now checks that an authenticated session was recorded successfully before returning its tokens, preventing misleading sign-in success. This change affects authentication reliability, not passwords, personal data, approved scripts or process content.",
+      "checks": [
+        "Sign in from a single hosting URL and confirm Ozzie stays connected during normal use.",
+        "Check that mistyping a password in another browser does not unexpectedly revoke the existing active session.",
+        "Remember: signing in successfully to GitHub Pages and Cloudflare concurrently still replaces the earlier session under the existing single-session policy.",
+        "Verify intentional admin deactivation and password reset still end access; report any remaining 401/403 errors with time and endpoint only."
       ]
     },
     {
@@ -247,16 +284,16 @@
     {
       "id": "batch-12-official-brand-login-and-release-quality",
       "date": "2026-10-16",
-      "area": "Sign-In / Brand Identity / Release Quality",
+      "area": "Sign-In / Brand Identity",
       "audience": "all",
       "title": "Batch 12 — New Ozzie for Ogletree Login & Official Branding",
-      "changed": "Ozzie’s welcome and sign-in experience has a modern, responsive two-panel redesign inspired by the approved midnight-blue and cyan concept. The left panel highlights how Ozzie helps the team find answers faster, stay organized and work together; the right panel keeps the existing secure Username and Password sign-in, Show/Hide Password and invitation-based Activate Account workflow. The first-photo Ozzie logo—bright cyan owl, navy wordmark and FOR OGLETREE subtitle—is now used by the shared branding component for the login page and signed-in header. Because Ozzie currently signs in by username rather than email, the visual reference’s email, Create Account and Forgot Password controls were deliberately not introduced as nonworking features. This release also adds automated release-history, authentication-page, build and code-quality checks to detect regressions and missing batch announcements before future releases. No passwords, permissions, call data, Supabase policies or core support processes were changed.",
+      "changed": "Ozzie’s welcome and sign-in experience has a modern, responsive two-panel redesign inspired by the approved midnight-blue and cyan concept. The left panel highlights how Ozzie helps the team find answers faster, stay organized and work together; the right panel keeps the existing secure Username and Password sign-in, Show/Hide Password and invitation-based Activate Account workflow. The first-photo Ozzie logo—bright cyan owl, navy wordmark and FOR OGLETREE subtitle—is now used by the shared branding component for the login page and signed-in header. Because Ozzie currently signs in by username rather than email, the visual reference’s email, Create Account and Forgot Password controls were deliberately not introduced as nonworking features. No passwords, permissions, call data, Supabase policies or core support processes were changed.",
       "checks": [
         "On the public sign-in page, confirm the two-panel midnight-blue layout appears, with the Ozzie for Ogletree logo on both sides. On mobile, confirm the panels stack without horizontal scrolling.",
         "Verify Username, Password, Show/Hide Password and Sign In still function with authorized credentials and display useful validation errors.",
         "Choose Activate Account and confirm the existing invite-code activation process still opens; no unsupported public sign-up or password-reset buttons should appear.",
-        "After sign-in, verify the header shows the same approved Ozzie for Ogletree logo and that Smart Search, Command Center, Call Documentation and authorized admin pages work as before.",
-        "Open Dashboard → What’s New → View All Updates; confirm Batch 12 is listed above Batch 11 and Batch 10. Check release-quality workflow status separately in the GitHub Actions tab."
+        "After sign-in, verify the header shows the same approved Ozzie for Ogletree logo and that Smart Search, Command Center, Call Documentation and available workspace pages work as before.",
+        "Open Dashboard → What’s New → View All Updates; confirm Batch 12 is listed above Batch 11 and Batch 10."
       ]
     },
     {
@@ -293,7 +330,7 @@
       "area": "Workspace / UI & Experience",
       "audience": "all",
       "title": "A Reimagined Ozzie — Complete UI/UX Revamp",
-      "changed": "Ozzie has undergone a complete visual transformation, bringing a more modern, intuitive, and streamlined experience to the support workspace. From redesigned dashboard cards and improved navigation to refined typography, clearer information hierarchy, consistent spacing, and enhanced Day and Night themes, every improvement has one purpose: helping Agents, Leads, and Operations work smarter, find information faster, and move through support workflows with greater clarity and confidence. The refreshed blue-and-white Day Mode and near-black Night Mode now use carefully balanced contrast and recognizable visual cues throughout Home, Knowledge, Call Flow, Reports, and Admin pages. This refresh goes beyond aesthetics: it reduces visual clutter, makes important tools easier to discover, and creates a more cohesive experience without replacing approved support content, changing access permissions, or altering saved call data.",
+      "changed": "Ozzie has undergone a complete visual transformation, bringing a more modern, intuitive, and streamlined experience to the support workspace. From redesigned dashboard cards and improved navigation to refined typography, clearer information hierarchy, consistent spacing, and enhanced Day and Night themes, every improvement has one purpose: helping Agents, Leads, and Operations work smarter, find information faster, and move through support workflows with greater clarity and confidence. The refreshed blue-and-white Day Mode and near-black Night Mode now use carefully balanced contrast and recognizable visual cues throughout Home, Knowledge, Call Flow, and Reports. This refresh goes beyond aesthetics: it reduces visual clutter, makes important tools easier to discover, and creates a more cohesive experience without replacing approved support content, changing access permissions, or altering saved call data.",
       "checks": [
         "Explore Dashboard, Call Flow, Knowledge, Reports, and (if authorized) Admin in both Day and Night Mode; confirm readable text, cards, links, buttons, and dialogs.",
         "Use the top navigation, Smart Search, and an existing support guide; confirm the familiar tools and approved workflows remain available.",
@@ -319,7 +356,7 @@
       "area": "Navigation / Accessibility",
       "audience": "all",
       "title": "Clearer Navigation, Better Readability, Smoother Workflows",
-      "changed": "Refined Ozzie's top navigation, page layouts, text contrast, and responsive behavior to make everyday support tasks more comfortable and predictable. The updated header brings together Dashboard, Call Flow, Knowledge, Readiness, Reports, and authorized Admin tools, with easier-to-recognize icons and access to search, updates, and profile settings. Improved dropdown behavior, spacing, focus states, and mobile handling help prevent overlapping controls and make information easier to navigate. Blue accents guide attention in Day Mode, while true dark surfaces and legible text keep Night Mode polished without sacrificing clarity.",
+      "changed": "Refined Ozzie's top navigation, page layouts, text contrast, and responsive behavior to make everyday support tasks more comfortable and predictable. The updated header brings together Dashboard, Call Flow, Knowledge, Readiness, and Reports, with easier-to-recognize icons and access to search, updates, and profile settings. Improved dropdown behavior, spacing, focus states, and mobile handling help prevent overlapping controls and make information easier to navigate. Blue accents guide attention in Day Mode, while true dark surfaces and legible text keep Night Mode polished without sacrificing clarity.",
       "checks": [
         "Open each available top-navigation section and test menu behavior with mouse, keyboard, and mobile/touch layouts.",
         "Check search, update notifications, profile menu, and dropdowns in both display modes for overlap or clipped text.",
@@ -336,7 +373,7 @@
       "checks": [
         "Switch Day ↔ Night from Dashboard or Profile → Appearance and confirm the preference is remembered after reload.",
         "Confirm the official Ozzie branding appears on the sign-in page, header, and browser tab.",
-        "Review Dashboard, Smart Search, Knowledge, Call Documentation, Reports, and authorized Admin pages for readable colors, labels, and controls in both modes.",
+        "Review Dashboard, Smart Search, Knowledge, Call Documentation, Reports for readable colors, labels, and controls in both modes.",
         "Check responsive layouts, menus, and floating tools for unchanged functionality."
       ]
     },
@@ -575,12 +612,11 @@
       "area": "Workspace / Pilot Readiness",
       "audience": "all",
       "title": "Final pilot usability pass hardens the workspace across screen sizes",
-      "changed": "Completed a final pre-pilot usability pass focused on keeping authenticated workspace pages readable and reachable across desktop, short browser windows, tablets, and mobile screens. Added shared overflow and reflow protection for page content and controls, protected long navigation menus in short windows, improved the Process Documents reader under the mobile header, and expanded Feedback Queue Open Page routing so reports from Favorites, Process Documents, Saved Notes, Admin, and other workspace pages return to the correct page instead of defaulting to Home.",
+      "changed": "Completed a final pre-pilot usability pass focused on keeping authenticated workspace pages readable and reachable across desktop, short browser windows, tablets, and mobile screens. Added shared overflow and reflow protection for page content and controls, protected long navigation menus in short windows, improved the Process Documents reader under the mobile header.",
       "checks": [
         "Resize the workspace from desktop to tablet/mobile and confirm page content does not create horizontal clipping.",
-        "Open a Knowledge or Admin dropdown in a vertically short desktop window and confirm all menu items remain reachable by scrolling.",
-        "Open Knowledge → Process Documents on mobile, open a document, and confirm its reader toolbar remains usable below the workspace header.",
-        "Submit a feedback report from a non-Home page such as Process Documents or My Saved Notes and confirm Admin Feedback Queue → Open Page returns to that workspace page."
+        "Open a Knowledge dropdown in a vertically short desktop window and confirm all menu items remain reachable by scrolling.",
+        "Open Knowledge → Process Documents on mobile, open a document, and confirm its reader toolbar remains usable below the workspace header."
       ]
     },
     {
@@ -609,6 +645,17 @@
         "Switch to Source Pages and scroll through multiple pages; confirm the tabs remain available at the top.",
         "Repeat in a vertically short browser window and confirm only the content area scrolls.",
         "Switch among Call Guide, Visual Guide, Source Pages, and Full Process and confirm each view remains reachable."
+      ]
+    },
+    {
+      "id": "admin-feedback-context-routing-20260923",
+      "date": "2026-09-23",
+      "area": "Admin / Feedback Queue",
+      "audience": "admin",
+      "title": "Feedback report page routing",
+      "changed": "Feedback Queue Open Page links return to the original workspace page instead of defaulting to Home.",
+      "checks": [
+        "Verify captured report page routing as administrator."
       ]
     },
     {
@@ -882,13 +929,12 @@
       "date": "2026-09-19",
       "area": "Training / Readiness Validation",
       "title": "Readiness Lab Part 4 adds scope and referral judgment",
-      "changed": "Added Readiness Lab Part 4 as a separate five-question persistent validation set focused on deciding whether support should continue, stop, or hand off to the correct owner. The questions cover continuing approved basic troubleshooting when the next step stays in scope, Waiting Room admission owned by the host or organizer, account/license/admin access owned by organization IT or the Zoom administrator, hardware not detected by the device owned by IT/device support, and privacy/recording/proceeding-policy decisions owned by the meeting organizer or designated arbitration/client contact. Part 4 keeps its own up-to-three-attempt history, retains discovery-based Training & Resources lookup, and is reported separately in JA Usage Analytics. Part 5 remains locked.",
+      "changed": "Added Readiness Lab Part 4 as a separate five-question persistent validation set focused on deciding whether support should continue, stop, or hand off to the correct owner. The questions cover continuing approved basic troubleshooting when the next step stays in scope, Waiting Room admission owned by the host or organizer, account/license/admin access owned by organization IT or the Zoom administrator, hardware not detected by the device owned by IT/device support, and privacy/recording/proceeding-policy decisions owned by the meeting organizer or designated arbitration/client contact. Part 4 keeps its own up-to-three-attempt history, retains discovery-based Training & Resources lookup. Part 5 remains locked.",
       "checks": [
         "Open Readiness Lab and confirm Scenarios, Devices, Troubleshooting, and Scope show Available now while Live Call remains Coming next.",
         "Open Scope and confirm Part 4 of 5, Attempt 1 of 3, and Question 1 of 5.",
         "Verify the first scenario does not over-refer an in-scope basic issue when approved troubleshooting steps still remain.",
-        "Verify the remaining scenarios test the correct next owner for host, account/admin, hardware/device, and privacy/proceeding boundaries.",
-        "As JA, open Usage Analytics → Readiness Lab Report and confirm Scope & Referral Judgment appears as a separate Part 4 report section."
+        "Verify the remaining scenarios test the correct next owner for host, account/admin, hardware/device, and privacy/proceeding boundaries."
       ],
       "audience": "all"
     },
@@ -1046,7 +1092,7 @@
       "date": "2026-09-19",
       "area": "Live Tools / Documentation",
       "title": "Call Documentation moved to a global docked live tool",
-      "changed": "Moved Call Documentation out of Training & Resources and into the authenticated sidebar as a global live tool. Opening Call Documentation no longer navigates away from the agent’s current page. The compact right-side dock stays available while the agent browses Navigator, Common Issues, process guides, Device Walkthroughs, Scripts & Communication, Updates, Feedback, or admin pages. Agents can minimize the dock to a small bar or close it without losing the current local draft; only Clear removes the call information.",
+      "changed": "Moved Call Documentation out of Training & Resources and into the authenticated sidebar as a global live tool. Opening Call Documentation no longer navigates away from the agent’s current page. The compact right-side dock stays available while the agent browses Navigator, Common Issues, process guides, Device Walkthroughs, Scripts & Communication, Updates, Feedback, or other available pages. Agents can minimize the dock to a small bar or close it without losing the current local draft; only Clear removes the call information.",
       "checks": [
         "From Navigator, select Call Documentation in the sidebar and confirm the current page does not change while the right-side dock opens.",
         "Enter a caller name and exact issue, navigate to another page, and confirm the same documentation draft remains visible.",
@@ -1099,11 +1145,10 @@
       "date": "2026-09-19",
       "area": "Feedback / Reliability",
       "title": "Report an issue is global and captures the current screen context",
-      "changed": "Moved Report an issue to the global console shell so it stays visible across pages and resized windows. Reports now capture the current page, selected tab, section, active device, caller role, Common Issue, process/category IDs, browser path, viewport size, browser user agent, and client timestamp. Admin Feedback Queue can display the captured context for troubleshooting.",
+      "changed": "Moved Report an issue to the global console shell so it stays visible across pages and resized windows. Reports now capture the current page, selected tab, section, active device, caller role, Common Issue, process/category IDs, browser path, viewport size, browser user agent, and client timestamp.",
       "checks": [
         "Resize the browser narrowly and confirm Report an issue remains visible at the lower-right corner.",
-        "Submit a report from a Common Issue or Training scenario and confirm the active tab/section is captured.",
-        "In Admin → Feedback Queue, expand Captured screen context and confirm route, viewport, browser, and available live-call context are shown."
+        "Submit a report from a Common Issue or Training scenario and confirm the active tab/section is captured."
       ],
       "audience": "all"
     },
@@ -1119,6 +1164,17 @@
         "Verify the header/version chip now shows the latest update date from the newest change-log entry."
       ],
       "audience": "all"
+    },
+    {
+      "id": "admin-feedback-screen-context",
+      "date": "2026-09-19",
+      "area": "Admin / Feedback Queue",
+      "audience": "admin",
+      "title": "Captured feedback screen context",
+      "changed": "Admin Feedback Queue can display captured screen context for troubleshooting.",
+      "checks": [
+        "Review Captured screen context in a report."
+      ]
     },
     {
       "id": "uiux-phase2-common-issue-routes",
@@ -1148,9 +1204,9 @@
     {
       "id": "strict-qa-remediation",
       "date": "2026-09-18",
-      "area": "Accessibility / Usability / Security",
+      "area": "Accessibility / Usability",
       "title": "Strict QA findings remediated",
-      "changed": "Resolved the strict QA findings that affected live-call usability and accessibility. Closed mobile navigation is no longer keyboard-focusable, natural caller-language search now routes key support phrases more reliably, long Call Guides use progressive disclosure without removing approved content, avatar selection and process tabs have efficient keyboard behavior, form errors identify their fields, dialogs prevent background scrolling, and the active navigation item is announced to assistive technology. Supabase hardening also removed unintended client execution of an internal SECURITY DEFINER helper, moved citext out of the exposed public schema, optimized RLS auth checks, and added missing foreign-key indexes.",
+      "changed": "Resolved the strict QA findings that affected live-call usability and accessibility. Closed mobile navigation is no longer keyboard-focusable, natural caller-language search now routes key support phrases more reliably, long Call Guides use progressive disclosure without removing approved content, avatar selection and process tabs have efficient keyboard behavior, form errors identify their fields, dialogs prevent background scrolling, and the active navigation item is announced to assistive technology.",
       "checks": [
         "On tablet/mobile widths, keep the sidebar closed and confirm keyboard focus stays on visible controls; open it and confirm navigation becomes available.",
         "Search mic not working, They can’t hear me, stuck waiting room, host hasnt started meeting, and Where is the share screen button? and confirm the intended support route ranks first.",
@@ -1168,7 +1224,7 @@
       "changed": "Completed the pre-revamp release QA gate. Removed the nested main landmark from the Navigator, expanded the permanent Smart Search acceptance matrix, and added regression checks for visible keyboard focus, narrow and zoomed layouts, reduced motion, responsive navigation, and search-suggestion clipping.",
       "checks": [
         "Use keyboard-only navigation and confirm interactive controls show a visible focus ring.",
-        "Resize the browser through compact desktop, tablet, and narrow mobile widths and confirm navigation, cards, process drawers, feedback actions, and admin usage controls remain reachable without horizontal clipping.",
+        "Resize the browser through compact desktop, tablet, and narrow mobile widths and confirm navigation, cards, process drawers, feedback actions remain reachable without horizontal clipping.",
         "Enable reduced motion in the operating system and confirm transitions/animations are minimized.",
         "Search CAN'T HEAR, microphone issue, camra not working, cant jion, bluetooh, screen share, and share screen and confirm the intended approved processes remain discoverable."
       ],
@@ -1192,13 +1248,13 @@
       "id": "interaction-reliability",
       "date": "2026-09-18",
       "area": "Interaction Reliability",
-      "title": "Dialogs, copy actions, training links, and admin actions stabilized",
-      "changed": "Repaired Feedback Cancel navigation, exact Related Training deep-links, per-button copy success/failure states, dialog Escape/focus trapping/focus restoration, profile save error recovery, and duplicate-submit protection for admin actions.",
+      "title": "Dialogs, copy actions and training links stabilized",
+      "changed": "Repaired Feedback Cancel navigation, exact Related Training deep-links, per-button copy success/failure states, dialog Escape/focus trapping/focus restoration, profile save error recovery..",
       "checks": [
         "Cancel from the Feedback page and confirm you remain inside the Support Workspace.",
         "Open a Related Training item from a process and confirm the exact selected video opens.",
         "Use multiple Copy controls and confirm only the clicked control shows Copied ✓ or Copy failed.",
-        "Open process, report, profile, and admin dialogs with the keyboard and confirm Escape closes them and focus returns to the opener."
+        "Open process, report and profile dialogs with the keyboard and confirm Escape closes them and focus returns to the opener."
       ],
       "audience": "all"
     },
@@ -1210,8 +1266,7 @@
       "changed": "Extended the sidebar vertical-space protection to every browser width. When the window is wide but vertically short, the navigation list now owns the scrolling space while the console metadata and Logout remain anchored and readable instead of being pushed below the viewport.",
       "checks": [
         "Keep the browser fairly wide, reduce only its height, and verify that the sidebar footer remains visible.",
-        "Verify that the navigation list scrolls when needed while Workspace v1.0, Workspace Lead Cjei A., Collaborator Nina F., and Logout remain visible.",
-        "Repeat with the admin account, where the navigation list is longest."
+        "Verify that the navigation list scrolls when needed while Workspace v1.0, Workspace Lead Cjei A., Collaborator Nina F., and Logout remain visible."
       ],
       "audience": "all"
     },
@@ -1304,6 +1359,17 @@
         "In search, use Arrow Up or Arrow Down, Enter, and Escape and confirm the suggestion list responds correctly."
       ],
       "audience": "all"
+    },
+    {
+      "id": "admin-security-hardening-20260918",
+      "date": "2026-09-18",
+      "area": "Admin / Security",
+      "audience": "admin",
+      "title": "Internal database security hardening",
+      "changed": "Supabase hardening also removed unintended client execution of an internal SECURITY DEFINER helper, moved citext out of the exposed public schema, optimized RLS auth checks, and added missing foreign-key indexes.",
+      "checks": [
+        "Review database permissions and security checks."
+      ]
     }
   ]
 }
