@@ -282,7 +282,12 @@ it('publishes Batch 10 and Batch 11 to both Member and Admin update feeds withou
     expect(entry).toMatchObject({ date: '2026-10-16', audience: 'all' })
     expect(entry.changed.length).toBeGreaterThan(100)
     expect(entry.checks.length).toBeGreaterThanOrEqual(3)
-    expect(ids.indexOf(id)).toBeLessThan(ids.indexOf('workspace-quick-page-and-live-tool-transitions-20261021') + 10)
+    // Administrative notices may be inserted between public releases.
+    // Verify chronology in each audience's feed rather than a fixed raw offset.
+    const memberIds = data.updates.filter(item => item.audience === 'all').map(item => item.id)
+    expect(memberIds.indexOf(id)).toBeGreaterThan(memberIds.indexOf('workspace-quick-page-and-live-tool-transitions-20261021'))
+    expect(memberIds.indexOf(id)).toBeLessThan(memberIds.indexOf('ozzie-workspace-complete-uiux-revamp'))
+    expect(ids.indexOf(id)).toBeLessThan(ids.indexOf('ozzie-workspace-complete-uiux-revamp'))
   }
   expect(data.updates.find(item => item.id === 'batch-10-global-command-center').changed)
     .toMatch(/Ctrl\+K/)
