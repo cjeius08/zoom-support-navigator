@@ -156,6 +156,7 @@ export function AppShell({ profile, children, onLogout, onAvatarChange, onPasswo
   const isAdmin = profile.role === 'creator_admin'
   const accountRoleLabel = isAdmin ? 'Admin' : profile.workspace_role === 'lead' ? 'Lead' : 'Member'
   const style = {
+    '--ozzie-minimized-tool-space': `${Object.values(liveTools).filter(state => state === 'minimized').length * 4.25}rem`,
     '--workspace-image': `url(${assetUrl(theme === 'night' ? 'assets/ozzie-night-library.png' : 'assets/ozzie-day-office.png')})`,
   }
   const visibleLastUpdated = lastUpdatedForAudience(isAdmin)
