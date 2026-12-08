@@ -15,11 +15,12 @@
       "area": "Feedback / My Messages",
       "audience": "all",
       "title": "Private Feedback Replies and File Attachments",
-      "changed": "Members can attach multiple files to feedback, access My Messages, and exchange private replies or direct messages with the workspace administrator. Files are private authenticated downloads, with up to 10 files per submission, 10 MB per file and 50 MB combined. Redact confidential customer and call details before attaching files. Refresh messages manually to check for replies. Members get a refreshed Feedback & Messages workspace with searchable reports, plain-language status labels, separate direct messages, readable original report details, a focused message composer, and accessible Day/Night colors. Feedback submission now checks the actual signed-in identity and retries a recoverable session before sending. Call Documentation restores open/minimized state and the current draft after refresh in the same tab for the same account, with an eight-hour recovery limit and sign-out cleanup. Saved notes remain securely stored in your account.",
+      "changed": "Members can attach multiple files to feedback, access My Messages, and exchange private replies or direct messages with the workspace administrator. Files are private authenticated downloads, with up to 10 files per submission, 10 MB per file and 50 MB combined. Redact confidential customer and call details before attaching files. Refresh messages manually to check for replies. Members get a refreshed Feedback & Messages workspace with searchable reports, plain-language status labels, separate direct messages, readable original report details, a focused message composer, and accessible Day/Night colors. Feedback submission now checks the actual signed-in identity and retries a recoverable session before sending. Call Documentation restores open/minimized state and the current draft after refresh in the same tab for the same account, with an eight-hour recovery limit and sign-out cleanup. Saved notes remain securely stored in your account. The Notifications page and bell now show new feedback replies, private messages and report status updates addressed to your account, with unread counts and direct links to the conversation.",
       "checks": [
         "Submit feedback with PNG and JPG attachments.",
         "Open My Messages to track reports and exchange private replies.",
-        "Check attachment downloads and file limits."
+        "Check attachment downloads and file limits.",
+        "Open Notifications, check the unread count and open a private reply."
       ]
     },
     {
@@ -57,10 +58,11 @@
       "area": "Admin / Feedback Queue",
       "audience": "admin",
       "title": "Organized Admin Feedback Queue and Private Messaging",
-      "changed": "The admin Feedback Queue separates report review from direct messages, with searchable reports, status and type filters, sorting, one selected report at a time, attachments, private replies and captured context. Authorized administrators can reply to a report or start a direct conversation.",
+      "changed": "The admin Feedback Queue separates report review from direct messages, with searchable reports, status and type filters, sorting, one selected report at a time, attachments, private replies and captured context. Authorized administrators can reply to a report or start a direct conversation. Administrators receive new-feedback and member-reply notifications. Delete feedback moves a report to Trash and hides it from the member inbox; Restore feedback returns the report, replies and attachments.",
       "checks": [
         "Review report filters and private replies as an administrator.",
-        "Verify Member and Lead accounts cannot access the Admin Feedback Queue."
+        "Verify Member and Lead accounts cannot access the Admin Feedback Queue.",
+        "Verify a new submission generates an admin notification; move a test report to Trash and restore it."
       ]
     },
     {
