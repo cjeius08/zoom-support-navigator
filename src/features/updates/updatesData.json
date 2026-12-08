@@ -15,7 +15,7 @@
       "area": "Feedback / My Messages / Admin Feedback Queue",
       "audience": "all",
       "title": "Private Feedback Replies and File Attachments",
-      "changed": "Members can attach multiple files to feedback, access My Messages, and exchange private replies or direct messages with the workspace administrator. Authorized administrators can reply to a feedback report or start a direct conversation. Files are private authenticated downloads, with up to 10 files per submission, 10 MB per file and 50 MB combined. Redact confidential customer and call details before attaching files. Refresh messages manually to check for replies.",
+      "changed": "Members can attach multiple files to feedback, access My Messages, and exchange private replies or direct messages with the workspace administrator. Authorized administrators can reply to a feedback report or start a direct conversation. Files are private authenticated downloads, with up to 10 files per submission, 10 MB per file and 50 MB combined. Redact confidential customer and call details before attaching files. Refresh messages manually to check for replies. Feedback submission now checks the actual signed-in identity and retries a recoverable session before sending. Call Documentation restores open/minimized state and the current draft after refresh in the same tab for the same account, with an eight-hour recovery limit and sign-out cleanup. Saved notes remain securely stored in your account.",
       "checks": [
         "Submit feedback with PNG and JPG attachments and confirm the original report remains available.",
         "Open My Messages and reply to the administrator.",
