@@ -1,0 +1,23 @@
+.private-attachment-picker{min-width:0;margin:.75rem 0;padding:.8rem;border:1px solid var(--read-border);border-radius:.65rem}
+.private-attachment-picker legend{font-weight:700;padding:0 .35rem}
+.private-attachment-picker small{display:block;line-height:1.45;margin-top:.4rem}
+.private-attachment-picker input[type=file]{width:100%;max-width:100%;height:auto;padding:.5rem}
+.private-attachment-list{list-style:none;margin:.5rem 0;padding:0;display:grid;gap:.35rem}
+.private-attachment-list li{display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-width:0;padding:.45rem;border:1px solid var(--read-border);border-radius:.4rem}
+.private-attachment-list li span{min-width:0;overflow-wrap:anywhere}
+.private-attachment-list button{flex:none}
+.private-conversation,.private-inbox-detail{min-width:0;display:grid;gap:.6rem}
+.private-conversation>header,.private-message>header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.private-message-history{display:grid;gap:.65rem;max-height:32rem;overflow-y:auto;overscroll-behavior:contain;padding:.4rem}
+.private-message{border:1px solid var(--read-border);background:var(--read-bg);padding:.75rem;border-radius:.65rem;min-width:0}
+.private-message.own-message{background:var(--read-selected)}
+.private-message p{white-space:pre-wrap;overflow-wrap:anywhere;margin:.4rem 0}
+.private-message time{font-size:.8rem}
+.private-conversation textarea{width:100%;min-height:6rem;resize:vertical}
+.private-inbox{display:grid;grid-template-columns:minmax(12rem,1fr) minmax(0,2fr);gap:1rem}
+.private-inbox-list{display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.private-inbox-list button{text-align:left;white-space:normal;overflow-wrap:anywhere;padding:.75rem}
+.private-inbox-list small,.private-inbox-list strong{display:block}
+.private-inbox-list button[aria-pressed=true]{background:var(--read-selected);border-color:var(--read-ring)}
+.private-admin-compose{padding:1rem;border:1px solid var(--read-border);border-radius:.7rem;margin:.75rem 0}
+@media(max-width:850px){.private-inbox{grid-template-columns:minmax(0,1fr)}}
