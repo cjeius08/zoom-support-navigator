@@ -30,7 +30,7 @@ export function UpdatesView({ isAdmin = false, initialEntryId = null }) {
         <div>
           <p className="eyebrow">Workspace change log</p>
           <h1 id="updates-title">What’s New / Updates</h1>
-          <p>Recent workspace changes with concise verification notes where they are still useful.</p>
+          <p>Recent workspace changes and improvements.</p>
         </div>
         <span className="updates-version-pill">Workspace v{CONSOLE_METADATA.version}</span>
       </header>
@@ -84,7 +84,7 @@ export function UpdatesView({ isAdmin = false, initialEntryId = null }) {
                 <h3>What changed</h3>
                 <p>{entry.changed}</p>
               </section>
-              {entry.checks?.length > 0 && <section>
+              {isAdmin && entry.checks?.length > 0 && <section>
                 <h3>Verification</h3>
                 <ul>
                   {entry.checks.map((check) => <li key={check}>{check}</li>)}
