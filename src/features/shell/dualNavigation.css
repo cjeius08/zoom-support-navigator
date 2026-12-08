@@ -1,7 +1,8 @@
 
 /* Approved dual navigation: compact top bar plus persistent left rail. */
 .ozzie-dual-nav { --ozzie-rail-width: 12rem; --ozzie-top-height: 3.8rem; }
-.ozzie-workspace-top {display:none}
+.ozzie-workspace-top {display:flex}
+.ozzie-workspace-top[hidden] {display:none!important}
 .ozzie-side-group-label {font-size:.73rem;font-weight:750;text-transform:uppercase;letter-spacing:.05em;color:var(--ref-muted);padding:.8rem .65rem .35rem;border-top:1px solid var(--ref-border);margin-top:.45rem}
 .ozzie-side-settings {margin-top:auto;padding-top:.7rem}
 .ozzie-dual-nav .ozzie-side-navigation .topnav-link > svg {flex:none;width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:1.8}
@@ -42,7 +43,7 @@
    background:var(--ref-page)!important;box-shadow:none!important;overflow-y:auto!important;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;z-index:34;
  }
  html:is([data-theme="day"],[data-theme="night"]) .ozzie-dual-nav .ozzie-side-navigation :is(.topnav-link,.topnav-dropdown > summary) {
-   display:flex!important;width:100%!important;min-width:0!important;justify-content:flex-start!important;align-items:center;gap:.5rem;
+   display:flex!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;justify-content:flex-start!important;align-items:center;gap:.5rem;
    min-height:2.3rem;padding:.42rem .6rem!important;border:1px solid transparent!important;border-radius:.45rem!important;
    color:var(--ref-text)!important;font-size:.83rem!important;font-weight:600!important;text-align:left;white-space:normal!important;line-height:1.3;
  }
