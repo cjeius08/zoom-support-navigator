@@ -667,7 +667,7 @@ export default function App() {
           : view === 'updates'
             ? <UpdatesView initialEntryId={updateTarget} isAdmin={profile.role === 'creator_admin'}/>
             : view === 'feedback'
-              ? <FeedbackPage onSubmit={submitFeedback} onCancel={navigationHistory.length ? goBack : ()=>navigate('navigator')}/>
+              ? <FeedbackPage onSubmit={payload => submitFeedback(payload, profile.id)} onCancel={navigationHistory.length ? goBack : ()=>navigate('navigator')}/>
               : view === 'admin'
                 ? <AdminHome onNavigate={navigate} avatars={avatarLibrary}/>
                 : view === 'avatar_library'
@@ -683,6 +683,7 @@ export default function App() {
                         : <FeedbackQueue onOpenPage={openFeedbackTarget}/>
     return <>
       <AppShell
+        key={profile.id}
         profile={profile}
         currentView={view}
         onNavigate={navigate}
@@ -701,7 +702,7 @@ export default function App() {
         documentationHandoff={documentationHandoff}
         onDocumentationHandoffApplied={clearDocumentationHandoff}
         callResetToken={callResetToken}
-        onFeedback={submitFeedback}
+        onFeedback={payload => submitFeedback(payload, profile.id)}
         reportContext={reportContext}
         avatars={avatarLibrary}
         onPasswordChange={changeOwnPassword}
