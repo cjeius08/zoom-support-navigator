@@ -16,6 +16,9 @@ import {
 } from "../analytics/usageSummary";
 import { useDialogFocus } from "../../lib/useDialogFocus";
 import { CallNotesReport } from "./CallNotesReport";
+import { FeedbackFiles, PrivateConversation } from "../feedback/PrivateConversation";
+import { currentFeedbackUser } from "../../lib/privateFeedbackApi";
+import "../feedback/privateFeedback.css";
 
 function useData(loader, refreshKey = 0) {
   const [state, setState] = useState({ loading: true, data: null, error: "" });
@@ -1219,6 +1222,15 @@ const FEEDBACK_STATUSES = ["new", "reviewing", "planned", "resolved", "closed", 
 
 
 export function FeedbackQueue({ onOpenPage }) {
+  const [replyId, setReplyId] = useState("");
+  const [directRecipient, setDirectRecipient] = useState("");
+  const [directOpen, setDirectOpen] = useState(false);
+  const [adminId, setAdminId] = useState("");
+  const [messageError, setMessageError] = useState("");
+  async function openMessaging() {
+    try { setAdminId(await currentFeedbackUser()); setMessageError(""); }
+    catch (error) { setMessageError(error.message || "Could not open private messaging."); }
+  }
   const [refreshVersion, setRefreshVersion] = useState(0);
   const [updatingId, setUpdatingId] = useState("");
   const [actionError, setActionError] = useState("");
@@ -1288,6 +1300,9 @@ export function FeedbackQueue({ onOpenPage }) {
           {queueMinimized ? "Restore Feedback Queue" : "Minimize Feedback Queue"}
         </button>
       </div>
+      <button type="button" onClick={() => { setDirectOpen(value => !value); if (!directOpen) openMessaging(); }}>{directOpen ? "Close direct messages" : "New private message"}</button>
+      {messageError && <p role="alert">{messageError}</p>}
+      {directOpen && <section className="private-admin-compose"><h2>Direct message a member</h2><label>Recipient<select value={directRecipient} onChange={event => setDirectRecipient(event.target.value)}><option value="">Choose a member</option>{(teamState.data || []).filter(person => person.id && person.id !== adminId).map(person => <option key={person.id} value={person.id}>{person.username || person.initials || "Member"}</option>)}</select></label>{directRecipient && adminId && <PrivateConversation key={directRecipient} recipientId={directRecipient} ownUserId={adminId} title="Direct conversation" />}</section>}
       {queueMinimized && (
         <p className="feedback-queue-minimized-note" role="status">
           The queue is minimized. Your expanded item and scroll position are saved.
@@ -1380,6 +1395,8 @@ export function FeedbackQueue({ onOpenPage }) {
                             <b>What they noticed</b>
                             <span>{item.what_noticed || "No description provided."}</span>
                           </p>
+                          <FeedbackFiles files={item.attachments || []} />
+                          {item.reporter_user_id && <><button type="button" onClick={() => { setReplyId(value => value === item.id ? "" : item.id); if (replyId !== item.id) openMessaging(); }}>{replyId === item.id ? "Close private reply" : "Reply privately"}</button>{replyId === item.id && adminId && <PrivateConversation key={item.id} recipientId={item.reporter_user_id} feedbackId={item.id} ownUserId={adminId} title="Private feedback conversation" />}</>}
                           {item.suggested_change && (
                             <p className="feedback-item-suggestion">
                               <b>Suggested change</b>

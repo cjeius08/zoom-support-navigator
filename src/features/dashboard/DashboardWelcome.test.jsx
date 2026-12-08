@@ -6,11 +6,12 @@ it('shows the five newest member announcements and opens their full release note
   const onOpenUpdates = vi.fn()
   render(<DashboardWelcome isAdmin={false} onOpenUpdates={onOpenUpdates} />)
 
+  expect(screen.getByRole('heading', { name: 'Private Feedback Replies and File Attachments' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Easier Navigation — Sidebar and Workspace Tabs' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Cleaner Dashboard — Updates Banner and Direct Support Access' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Temporary Unavailable Page — Admin Workspace Only' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Search 2.0 — Easier Queries and Faster Source Discovery' })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { name: 'Search Across Ozzie — Guides, Videos, Documents, Training and Updates' })).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Search Across Ozzie — Guides, Videos, Documents, Training and Updates' })).not.toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Easier Knowledge Navigation — Three Support Areas and Expanded Flex Hub' })).not.toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Floating Call Documentation and Clearer Saved-Note Owners' })).not.toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Recording Questions — More Relevant First Answers' })).not.toBeInTheDocument()
@@ -18,7 +19,7 @@ it('shows the five newest member announcements and opens their full release note
 
   expect(screen.queryByRole('heading', { name: 'Smooth Navigation — Quick Page and Tool Transitions' })).not.toBeInTheDocument()
 
-  fireEvent.click(screen.getByRole('button', { name: /Read full release notes for Search Across Ozzie/ }))
+  fireEvent.click(screen.getByRole('button', { name: /Read full release notes for Private Feedback Replies/ }))
   expect(onOpenUpdates).toHaveBeenCalledTimes(1)
 })
 
