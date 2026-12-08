@@ -15,6 +15,8 @@ import { SavedNotesPage } from './features/admin/SavedNotesPage'
 import { MySavedNotesPage } from './features/notes/MySavedNotesPage'
 import { TrainingResources } from './features/training/TrainingResources'
 import { FeedbackPage } from './features/feedback/FeedbackPage'
+import { NotificationsPage } from './features/notifications/NotificationsPage'
+import { useNotifications } from './features/notifications/useNotifications'
 import { UpdatesView } from './features/updates/UpdatesView'
 import { FavoritesView } from './features/favorites/FavoritesView'
 import { ProcessDocuments } from './features/knowledge/ProcessDocuments'
@@ -104,6 +106,7 @@ export default function App() {
   const signInBusyRef = useRef(false)
   const slowLoginTimerRef = useRef(null)
   const [view, setView] = useState('navigator')
+  const [feedbackTarget, setFeedbackTarget] = useState(null)
   const [hubSection, setHubSection] = useState(null)
   const [hubTab, setHubTab] = useState('processes')
   const [hubSearchItem, setHubSearchItem] = useState(null)
@@ -131,6 +134,7 @@ export default function App() {
   const [ozzieIntroError, setOzzieIntroError] = useState('')
   const [theme, setTheme] = useState(readStoredTheme)
   const authorizedProfile = EMERGENCY_404_ENABLED && (!adminEntryRequested || profile?.role !== 'creator_admin') ? null : profile
+  const notifications = useNotifications(authorizedProfile?.id ?? null)
   const { trackEvent } = useUsageTracking(authorizedProfile?.id ?? null, authorizedProfile ? view : null)
   const {
     favorites,
@@ -226,6 +230,7 @@ export default function App() {
   }
 
   function navigate(nextView) {
+    setFeedbackTarget(null)
     setCommandLaunch(null)
     const resetsTraining = nextView === 'training' && (trainingVideoId || trainingTarget)
     const resetsNavigator = nextView === 'navigator' && (navigatorProcessId || navigatorCommonIssueId)
@@ -251,6 +256,12 @@ export default function App() {
     }
     setReportContext(EMPTY_REPORT_CONTEXT)
     setView(nextView)
+  }
+
+  function openNotification(item) {
+    if (!item) return
+    navigate(profile?.role === 'creator_admin' ? 'feedback_queue' : 'feedback')
+    setFeedbackTarget(item)
   }
 
   function selectCommandResult(item) {
@@ -375,7 +386,7 @@ export default function App() {
 
   function openFeedbackTarget(item) {
     rememberCurrentPage()
-    const safeRoutes = new Set(['navigator', 'favorites', 'process_documents', 'flex_hub', 'training', 'updates', 'feedback', 'admin', 'avatar_library', 'team', 'usage', 'saved_notes', 'my_saved_notes', 'feedback_queue'])
+    const safeRoutes = new Set(['navigator', 'favorites', 'process_documents', 'flex_hub', 'training', 'updates', 'notifications', 'feedback', 'admin', 'avatar_library', 'team', 'usage', 'saved_notes', 'my_saved_notes', 'feedback_queue'])
     if (item?.active_common_issue) {
       setNavigatorProcessId(null)
       setNavigatorCommonIssueId(item.active_common_issue)
@@ -667,8 +678,10 @@ export default function App() {
           ? <TrainingResources initialVideoId={trainingVideoId} initialTarget={trainingTarget} onReportContextChange={updateReportContext} trackEvent={trackEvent}/>
           : view === 'updates'
             ? <UpdatesView initialEntryId={updateTarget} isAdmin={profile.role === 'creator_admin'}/>
+            : view === 'notifications'
+              ? <NotificationsPage notifications={notifications} onOpen={openNotification}/>
             : view === 'feedback'
-              ? <FeedbackPage onSubmit={payload => submitFeedback(payload, profile.id)} onCancel={navigationHistory.length ? goBack : ()=>navigate('navigator')}/>
+              ? <FeedbackPage initialTarget={feedbackTarget} onSubmit={payload => submitFeedback(payload, profile.id)} onCancel={navigationHistory.length ? goBack : ()=>navigate('navigator')}/>
               : view === 'admin'
                 ? <AdminHome onNavigate={navigate} avatars={avatarLibrary}/>
                 : view === 'avatar_library'
@@ -681,7 +694,7 @@ export default function App() {
                       ? <SavedNotesPage initialUserId={savedNotesUserId}/>
                       : view === 'my_saved_notes'
                         ? <MySavedNotesPage initialNoteId={mySavedNoteId} ownerName={profile.username}/>
-                        : <FeedbackQueue onOpenPage={openFeedbackTarget}/>
+                        : profile.role === 'creator_admin' ? <FeedbackQueue initialTarget={feedbackTarget} onOpenPage={openFeedbackTarget}/> : <p>Page unavailable.</p>
     return <>
       <AppShell
         key={profile.id}
@@ -693,6 +706,7 @@ export default function App() {
         commandRole={commandRole}
         onCommandClose={() => setCommandOpen(false)}
         onCommandSelect={selectCommandResult}
+        notificationCount={notifications.unread}
         onDashboardUpdates={() => navigate('updates')}
         onBack={goBack}
         canGoBack={navigationHistory.length > 0}
