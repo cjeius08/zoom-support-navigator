@@ -40,6 +40,8 @@ function HeaderIcon({ type }) {
     readiness: <><path d="m2 9 10-5 10 5-10 5L2 9Z" /><path d="M6 11v6c3 2.5 9 2.5 12 0v-6" /></>,
     reports: <><path d="M5 20v-8M11 20V5M17 20v-12M23 20V3" /></>,
     admin: <><path d="m10 2-.6 2.2-2 .9-2.1-1.1-2 2 1 2.1-.8 2L1 10.7v2.8l2.5.7.8 2-1.1 2.1 2 2 2.1-1.1 2 .9L10 22h3l.6-2 2-.9 2.1 1.1 2-2-1-2.1.8-2 2.5-.7v-2.8l-2.5-.7-.8-2 1-2.1-2-2-2.1 1.1-2-.9L13 2h-3Z" /><circle cx="11.5" cy="12" r="3" /></>,
+    training: <path d="m8 5 12 7-12 7Z" />,
+    updates: <path d="M3 10v4l12 4V6L3 10Zm12-3 5-2v14l-5-2M6 14l2 5h3" />,
     search: <><circle cx="10.6" cy="10.6" r="6.8"/><path d="m15.8 15.8 5 5"/></>,
     bell: <><path d="M18 8c0-4-2-6-6-6S6 4 6 8v5l-2 3h16l-2-3V8Z"/><path d="M10 19a2 2 0 0 0 4 0" /></>,
   }
@@ -286,12 +288,19 @@ export function AppShell({ profile, children, onLogout, onAvatarChange, onPasswo
     }
   }
 
-  return <div className="app-shell app-shell-horizontal" data-view={currentView} style={style}>
+  return <div className="app-shell app-shell-horizontal ozzie-dual-nav" data-view={currentView} style={style}>
     <header className="app-header app-header-horizontal">
       <div className="app-header-brand-row">
         <div className="ozzie-brand-dock" aria-label="Ozzie for Ogletree">
           <OzzieBrandImage variant="full" />
         </div>
+
+        <nav className="ozzie-workspace-top" aria-label="Workspace navigation" hidden={compactNav}>
+          <button type="button" className={currentView === 'navigator' ? 'selected' : ''} aria-current={currentView === 'navigator' ? 'page' : undefined} onClick={event => navigateFromHeader(event, 'navigator')}><HeaderIcon type="call"/>Support Workspace</button>
+          <button type="button" className={['favorites','process_documents','flex_hub'].includes(currentView) ? 'selected' : ''} aria-current={currentView === 'process_documents' ? 'page' : undefined} onClick={event => navigateFromHeader(event, 'process_documents')}><HeaderIcon type="knowledge"/>Knowledge &amp; Guides</button>
+          <button type="button" className={currentView === 'training' ? 'selected' : ''} aria-current={currentView === 'training' ? 'page' : undefined} onClick={event => navigateFromHeader(event, 'training')}><HeaderIcon type="training"/>Training</button>
+          <button type="button" className={currentView === 'updates' ? 'selected' : ''} aria-current={currentView === 'updates' ? 'page' : undefined} onClick={event => navigateFromHeader(event, 'updates')}><HeaderIcon type="updates"/>Updates</button>
+        </nav>
 
         <button
           ref={menuToggleRef}
@@ -328,7 +337,7 @@ export function AppShell({ profile, children, onLogout, onAvatarChange, onPasswo
 
       <nav
         id="primary-navigation"
-        className={`top-navigation ${open ? 'open' : ''}`}
+        className={`top-navigation ozzie-side-navigation ${open ? 'open' : ''}`}
         aria-label="Primary navigation"
         aria-hidden={compactNav ? String(!open) : undefined}
         inert={compactNav && !open ? true : undefined}
@@ -344,7 +353,16 @@ export function AppShell({ profile, children, onLogout, onAvatarChange, onPasswo
           className={`topnav-link ${currentView === 'navigator' ? 'active' : ''}`}
           aria-current={currentView === 'navigator' ? 'page' : undefined}
           onClick={event => navigateFromHeader(event, 'navigator')}
-        ><HeaderIcon type="dashboard"/>Dashboard</button>
+          aria-label="Dashboard"
+        ><HeaderIcon type="dashboard"/>Home</button>
+        <button type="button" className="topnav-link" aria-label="Search from sidebar" onClick={event => { finishNav(event); onDashboardSearch() }}><HeaderIcon type="search"/>Search</button>
+        <button type="button" className={`topnav-link ${currentView === 'my_saved_notes' ? 'active' : ''}`} aria-label="Open personal saved notes" aria-current={currentView === 'my_saved_notes' ? 'page' : undefined} onClick={event => { finishNav(event); onOpenMySavedNotes('') }}><Icon type="notes"/>Saved Notes</button>
+
+        <div className="ozzie-side-group-label">Workspaces</div>
+        <button type="button" className={`topnav-link ${currentView === 'navigator' ? 'active' : ''}`} aria-label="Open support workspace" onClick={event => navigateFromHeader(event, 'navigator')}><HeaderIcon type="call"/>Support Workspace</button>
+        <button type="button" className={`topnav-link ${currentView === 'flex_hub' ? 'active' : ''}`} aria-label="Open Flex Hub workspace" onClick={event => navigateFromHeader(event, 'flex_hub')}><Icon type="documentation"/>Flex Arbitration Hub</button>
+        <button type="button" className={`topnav-link ${currentView === 'training' ? 'active' : ''}`} aria-label="Open learning workspace" onClick={event => navigateFromHeader(event, 'training')}><Icon type="training"/>Training &amp; Resources</button>
+        <div className="ozzie-side-group-label">Tools</div>
 
         <NavDropdown label="Call Flow" active={callFlowActive}>
           <button type="button" aria-label="Call Documentation" aria-pressed={liveTools.documentation !== 'closed'} onClick={event => openToolFromHeader(event, 'documentation')}><Icon type="documentation" /><span><strong>Call Documentation</strong><small>Capture notes without leaving your current page.</small></span></button>
@@ -379,6 +397,9 @@ export function AppShell({ profile, children, onLogout, onAvatarChange, onPasswo
           <button type="button" aria-label="Team Management" aria-current={currentView === 'team' ? 'page' : undefined} onClick={event => navigateFromHeader(event, 'team')}><Icon type="team" /><span><strong>Team Management</strong><small>Manage users, access, and accounts.</small></span></button>
           <button type="button" aria-label="Avatar Library" aria-current={currentView === 'avatar_library' ? 'page' : undefined} onClick={event => navigateFromHeader(event, 'avatar_library')}><Icon type="avatars" /><span><strong>Avatar Library</strong><small>Add or remove available profile avatars.</small></span></button>
         </NavDropdown>}
+        <div className="ozzie-side-settings">
+          <button type="button" className="topnav-link" onClick={event => { finishNav(event); setMessage(''); setProfileError(''); setProfileErrorField(''); setAppearanceOpen(true); setProfileOpen(true) }}><HeaderIcon type="admin"/>Settings</button>
+        </div>
       </nav>
     </header>
 

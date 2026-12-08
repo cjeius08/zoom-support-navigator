@@ -23,6 +23,7 @@ it('keeps workspace metadata and update history complete and newest-first', () =
   // Keep the newest announcements visible, while verifying the earlier
   // sequence and all previous records are still preserved.
   const newReleases = [
+    'dual-navigation-workspace-20261208',
     'compact-support-dashboard-20261208',
     'emergency-404-admin-only-20261205',
     'ozzie-search-v2-natural-language-20261113',
@@ -32,23 +33,24 @@ it('keeps workspace metadata and update history complete and newest-first', () =
     'recording-search-relevance-20261030',
     'role-aware-search-mobile-guides-20261030',
   ]
-  expect(data.updates.slice(0, 8).map(entry => entry.id)).toEqual(newReleases)
-  expect(data.updates[0].changed).toMatch(/rotating banner/)
-  expect(data.updates[1].changed).toMatch(/creator_admin/)
-  expect(data.updates[2].changed).toMatch(/everyday Taglish caller phrases/)
-  expect(data.updates[2].changed).toMatch(/approved Host\/Participant/)
-  expect(data.updates[3].changed).toMatch(/more than Zoom troubleshooting/)
-  expect(data.updates[3].changed).toMatch(/does not search across other agents/)
-  expect(data.updates[4].changed).toMatch(/three clear areas/)
-  expect(data.updates[4].changed).toMatch(/13 topic-based procedures, 10 short FAQs, and 6 roadblock/)
-  expect(data.updates[4].changed).toMatch(/Needs source verification/)
-  expect(data.updates[5].changed).toMatch(/My Saved Notes/)
-  expect(data.updates[5].changed).toMatch(/owner filter/)
-  expect(data.updates[6].changed).toMatch(/recording-policy answer/)
-  expect(data.updates[7].changed).toMatch(/role-aware Smart Search/)
+  expect(data.updates.slice(0, 9).map(entry => entry.id)).toEqual(newReleases)
+  expect(data.updates[0].changed).toMatch(/persistent desktop sidebar/)
+  expect(data.updates[1].changed).toMatch(/rotating banner/)
+  expect(data.updates[2].changed).toMatch(/creator_admin/)
+  expect(data.updates[3].changed).toMatch(/everyday Taglish caller phrases/)
+  expect(data.updates[3].changed).toMatch(/approved Host\/Participant/)
+  expect(data.updates[4].changed).toMatch(/more than Zoom troubleshooting/)
+  expect(data.updates[4].changed).toMatch(/does not search across other agents/)
+  expect(data.updates[5].changed).toMatch(/three clear areas/)
+  expect(data.updates[5].changed).toMatch(/13 topic-based procedures, 10 short FAQs, and 6 roadblock/)
+  expect(data.updates[5].changed).toMatch(/Needs source verification/)
+  expect(data.updates[6].changed).toMatch(/My Saved Notes/)
+  expect(data.updates[6].changed).toMatch(/owner filter/)
+  expect(data.updates[7].changed).toMatch(/recording-policy answer/)
+  expect(data.updates[8].changed).toMatch(/role-aware Smart Search/)
   // Keep the original historical sequence intact as new releases are prepended.
   const priorHistoryStart = data.updates.findIndex(entry => entry.id === 'workspace-quick-page-and-live-tool-transitions-20261021')
-  expect(priorHistoryStart).toBe(8)
+  expect(priorHistoryStart).toBe(9)
   expect(data.updates.slice(priorHistoryStart, priorHistoryStart + 9)).toEqual([
     expect.objectContaining({ id: 'workspace-quick-page-and-live-tool-transitions-20261021', date: '2026-10-21', audience: 'all' }),
     expect.objectContaining({ id: 'training-lessons-device-readable-day-night-20261021', date: '2026-10-21', audience: 'all' }),

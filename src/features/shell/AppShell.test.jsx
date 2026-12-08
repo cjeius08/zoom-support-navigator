@@ -57,11 +57,13 @@ readinessApiMocks.getReadinessState.mockResolvedValue(shellReadinessState)
 
 const agentProfile = { username: 'agent_1', initials: 'AG', role: 'agent', workspace_role: 'member' }
 
-it('shows the planned horizontal navigation and role-aware account controls', () => {
+it('shows the dual navigation and role-aware account controls', () => {
   render(<AppShell profile={{ username: 'ja_admin', initials: 'JA', role: 'creator_admin', avatar_id: 'avatar_001' }} />)
 
   const navigation = screen.getByRole('navigation', { name: 'Primary navigation' })
-  expect(navigation).toHaveTextContent('Dashboard')
+  expect(navigation).toHaveTextContent('Home')
+  expect(screen.getByRole('navigation', { name: 'Workspace navigation' })).toHaveTextContent('Support Workspace')
+  expect(screen.getByRole('navigation', { name: 'Workspace navigation' })).toHaveTextContent('Knowledge & Guides')
   expect(navigation).toHaveTextContent('Call Flow')
   expect(navigation).toHaveTextContent('Knowledge')
   expect(navigation).toHaveTextContent('Readiness Lab')
@@ -97,7 +99,7 @@ it('keeps Ozzie standalone at the top-left instead of inside a sidebar', () => {
   expect(screen.queryByText('Tier 1 Zoom Support')).not.toBeInTheDocument()
 })
 
-it('renames Home to Dashboard without changing the navigator route', async () => {
+it('shows Home in the sidebar without changing the dashboard route', async () => {
   const user = userEvent.setup()
   const onNavigate = vi.fn()
 
@@ -157,8 +159,8 @@ it('keeps Lead as a title without granting admin navigation', () => {
   expect(screen.queryByText('Team Management')).not.toBeInTheDocument()
   expect(screen.queryByText('Avatar Library')).not.toBeInTheDocument()
   expect(screen.queryByText('Usage Analytics')).not.toBeInTheDocument()
-  expect(screen.getByRole('navigation')).toHaveTextContent('Dashboard')
-  expect(screen.getByRole('navigation')).toHaveTextContent('Training & Resources')
+  expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('Home')
+  expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('Training & Resources')
 })
 
 it('gives regular members direct access to My Saved Notes from Call Flow', async () => {

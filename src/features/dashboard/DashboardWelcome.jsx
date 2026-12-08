@@ -89,12 +89,14 @@ export function DashboardWelcome({
   onOpenTraining = () => {},
   onOpenFeedback = () => {},
   onOpenUpdates = () => {},
+  bannerOnly = false,
+  hideBanner = false,
 }) {
   const latest = updatesForAudience(isAdmin).slice(0,5)
 
   return <div className="dashboard-welcome-wrap dashboard-compact-welcome">
-    <UpdatesBanner latest={latest} onOpenUpdates={onOpenUpdates} />
-    <div className="dashboard-feature-grid">
+    {!hideBanner && <UpdatesBanner latest={latest} onOpenUpdates={onOpenUpdates} />}
+    {!bannerOnly && <div className="dashboard-feature-grid">
       <section className="dashboard-welcome-hero" aria-labelledby="dashboard-welcome-title">
         <div className="dashboard-welcome-copy">
           <p className="dashboard-welcome-eyebrow">OZZIE — OGLETREE SUPPORT WORKSPACE <span className="dashboard-role-label">· {roleLabel}</span></p>
@@ -124,7 +126,7 @@ export function DashboardWelcome({
         <img className="dashboard-feedback-mascot" src={assetUrl('assets/ozzie-feedback-idea.webp')} alt="" aria-hidden="true" />
         <div className="dashboard-feedback-footnote">Your feedback helps make Ozzie better for everyone!</div>
       </section>
-    </div>
+    </div>}
 
   </div>
 }

@@ -53,11 +53,12 @@ it('keeps Member and Lead on the standard workspace surface', () => {
   )
 
   expect(screen.getByRole('button', { name: /member_1 account/i })).toHaveTextContent('Member')
-  expect(screen.getByRole('navigation')).toHaveTextContent('Dashboard')
-  expect(screen.getByRole('navigation')).toHaveTextContent('Favorites')
-  expect(screen.getByRole('navigation')).toHaveTextContent('Training & Resources')
-  expect(screen.getByRole('navigation')).toHaveTextContent('Process Documents')
-  expect(screen.getByRole('navigation')).toHaveTextContent('Readiness Lab')
+  expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('Home')
+  expect(screen.getByRole('navigation', { name: 'Workspace navigation' })).toHaveTextContent('Support Workspace')
+  expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('Favorites')
+  expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('Training & Resources')
+  expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('Process Documents')
+  expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('Readiness Lab')
   expect(screen.queryByText('Admin Home')).not.toBeInTheDocument()
   expect(screen.queryByText('Team Management')).not.toBeInTheDocument()
   expect(screen.queryByText('Usage Analytics')).not.toBeInTheDocument()
@@ -82,10 +83,10 @@ it('keeps the creator-admin surface complete', () => {
   )
 
   expect(screen.getByRole('button', { name: /admin_1 account/i })).toHaveTextContent('Admin')
-  expect(screen.getByRole('navigation')).toHaveTextContent('Admin Home')
-  expect(screen.getByRole('navigation')).toHaveTextContent('Team Management')
-  expect(screen.getByRole('navigation')).toHaveTextContent('Usage Analytics')
-  expect(screen.getByRole('navigation')).toHaveTextContent('Feedback Queue')
+  expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('Admin Home')
+  expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('Team Management')
+  expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('Usage Analytics')
+  expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toHaveTextContent('Feedback Queue')
 })
 
 it('hides Back on Dashboard and keeps it available on inner pages across desktop and mobile', async () => {
