@@ -114,7 +114,7 @@ export async function deleteCallNoteAsAdmin(noteId) {
 export async function loadFeedback() {
   const reportsPromise = loadPaged(() => supabase
     .from('zoom_feedback_reports')
-    .select('id,type,status,route_id,page_label,process_id,category_id,selected_tab,current_section,active_device,active_caller_role,active_common_issue,page_path,page_hash,viewport_width,viewport_height,browser_user_agent,client_reported_at,what_noticed,suggested_change,created_at,updated_at,resolved_at,reporter_user_id,attachments')
+    .select('id,type,status,route_id,page_label,process_id,category_id,selected_tab,current_section,active_device,active_caller_role,active_common_issue,page_path,page_hash,viewport_width,viewport_height,browser_user_agent,client_reported_at,what_noticed,suggested_change,created_at,updated_at,resolved_at,reporter_user_id,attachments,deleted_at,deleted_by')
     .order('created_at', { ascending: false }))
 
   const historyPromise = loadPaged(() => supabase
@@ -132,6 +132,12 @@ export async function loadFeedback() {
   })
 
   return reports.map(item => ({ ...item, history: byFeedback.get(item.id) || [] }))
+}
+
+export async function setFeedbackDeleted(feedbackId, deleted, adminId) {
+  const {data,error} = await supabase.from('zoom_feedback_reports').update({deleted_at:deleted ? new Date().toISOString() : null,deleted_by:deleted ? adminId : null}).eq('id',feedbackId).select('id').single()
+  if(error) throw error
+  if(!data?.id) throw new Error('Report could not be updated.')
 }
 
 export async function updateFeedbackStatus(feedbackId, status) {

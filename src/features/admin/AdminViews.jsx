@@ -7,6 +7,7 @@ import {
   loadStorageGuardrail,
   runAdminAction,
   updateFeedbackStatus,
+  setFeedbackDeleted,
 } from "../../lib/adminApi";
 import { avatarUrl } from "../profile/avatarCatalog";
 import {
@@ -1222,30 +1223,38 @@ export function UsageAnalytics({ onOpenSavedNotes = () => {} }) {
 const FEEDBACK_STATUSES = ["new", "reviewing", "planned", "resolved", "closed", "dismissed"];
 
 
-export function FeedbackQueue({ onOpenPage }) {
-  const [selectedId, setSelectedId] = useState("");
-  const [mode, setMode] = useState("reports");
+export function FeedbackQueue({ onOpenPage, initialTarget = null }) {
+  const [selectedId, setSelectedId] = useState(initialTarget?.feedback_id || "");
+  const [mode, setMode] = useState(initialTarget && !initialTarget.feedback_id ? "direct" : "reports");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [type, setType] = useState("all");
   const [sort, setSort] = useState("newest");
   const [memberQuery, setMemberQuery] = useState("");
-  const [directRecipient, setDirectRecipient] = useState("");
-  const [replyId, setReplyId] = useState("");
+  const [directRecipient, setDirectRecipient] = useState(initialTarget && !initialTarget.feedback_id ? initialTarget.conversation_user_id : "");
+  const [replyId, setReplyId] = useState(initialTarget?.kind === "feedback_reply" ? initialTarget.feedback_id : "");
   const [adminId, setAdminId] = useState("");
   const [messageError, setMessageError] = useState("");
   const [refreshVersion, setRefreshVersion] = useState(0);
   const [updatingId, setUpdatingId] = useState("");
   const [actionError, setActionError] = useState("");
   const [queueMinimized, setQueueMinimized] = useState(false);
-  const [mobileDetail, setMobileDetail] = useState(false);
+  const [mobileDetail, setMobileDetail] = useState(!!initialTarget);
+  const [trash, setTrash] = useState(false);
+  useEffect(() => {
+    if (!initialTarget || (initialTarget.feedback_id && initialTarget.kind !== "feedback_reply")) return undefined;
+    let active = true;
+    currentFeedbackUser().then(id => { if(active) setAdminId(id); }).catch(error => { if(active) setMessageError(error.message || "Could not open private messaging."); });
+    return () => { active = false; };
+  }, [initialTarget]);
   const queueScrollPosition = useRef(0);
   const loader = useCallback(() => loadFeedback(), []);
   const teamLoader = useCallback(() => loadTeam(), []);
   const state = useData(loader, refreshVersion);
   const teamState = useData(teamLoader);
   const profilesById = useMemo(() => new Map((teamState.data || []).filter(person => person.id).map(person => [person.id, person])), [teamState.data]);
-  const items = state.data || [];
+  const allItems = state.data || [];
+  const items = allItems.filter(item => !!item.deleted_at === trash);
   const selected = items.find(item => item.id === selectedId);
   const activeStatuses = ["new", "reviewing", "planned"];
   const types = [...new Set(items.map(item => item.type).filter(Boolean))].sort();
@@ -1285,6 +1294,20 @@ export function FeedbackQueue({ onOpenPage }) {
     catch (error) { setActionError(error.message); }
     finally { setUpdatingId(""); }
   }
+  async function moveReport(item) {
+    if (updatingId) return;
+    const deleting = !item.deleted_at;
+    if (deleting && !window.confirm("Move this feedback report to Trash? It will disappear from the member’s inbox. Replies and files will be retained and you can restore it.")) return;
+    setUpdatingId(item.id);
+    setActionError("");
+    try {
+      const id = await currentFeedbackUser();
+      await setFeedbackDeleted(item.id, deleting, id);
+      setSelectedId(""); setReplyId(""); setMobileDetail(false);
+      setRefreshVersion(value => value + 1);
+    } catch(error) { setActionError(error.message || "Could not update report."); }
+    finally { setUpdatingId(""); }
+  }
   function openReport(item) {
     if (selectedId === item.id && mobileDetail) { setSelectedId(""); setMobileDetail(false); return; }
     setSelectedId(item.id);
@@ -1314,8 +1337,9 @@ export function FeedbackQueue({ onOpenPage }) {
     {messageError && <div role="alert">{messageError} <button type="button" onClick={openMessaging}>Retry connection</button></div>}
     <div id="feedback-queue-panel" hidden={queueMinimized}>
       <div className="fb-inbox-modes" aria-label="Feedback workspace">
-        <button type="button" aria-pressed={mode === "reports"} onClick={() => { setMode("reports"); setMobileDetail(false); }}>Feedback reports <span>{items.length}</span></button>
+        <button type="button" aria-pressed={mode === "reports" && !trash} onClick={() => { setMode("reports"); setTrash(false); setFilter("all"); setSelectedId(""); setMobileDetail(false); }}>Feedback reports <span>{allItems.filter(item => !item.deleted_at).length}</span></button>
         <button type="button" aria-pressed={mode === "direct"} onClick={showDirect}>Direct messages</button>
+        <button type="button" aria-pressed={mode === "reports" && trash} onClick={() => { setMode("reports"); setTrash(true); setFilter("all"); setSelectedId(""); setMobileDetail(false); }}>Trash <span>{allItems.filter(item => item.deleted_at).length}</span></button>
       </div>
       <div hidden={mode !== "reports"}>
         {state.loading && <p role="status">Loading secure reports…</p>}
@@ -1345,15 +1369,16 @@ export function FeedbackQueue({ onOpenPage }) {
               <button className="fb-inbox-back" type="button" onClick={() => setMobileDetail(false)}>← Back to reports</button>
               <div className="fb-inbox-detail-heading">
                 <div>{reporterIdentity(filteredSelection)}<p>{displayLabel(filteredSelection.type)} · {dateLabel(filteredSelection.created_at)}</p></div>
-                <label>Status<select aria-label={"Status for feedback " + filteredSelection.id} value={filteredSelection.status} disabled={!!updatingId} onChange={event => changeStatus(filteredSelection, event.target.value)}>{FEEDBACK_STATUSES.map(status => <option value={status} key={status}>{status}</option>)}</select></label>
+                <label>Status<select aria-label={"Status for feedback " + filteredSelection.id} value={filteredSelection.status} disabled={!!updatingId || trash} onChange={event => changeStatus(filteredSelection, event.target.value)}>{FEEDBACK_STATUSES.map(status => <option value={status} key={status}>{status}</option>)}</select></label>
               </div>
+              <div className="fb-inbox-page"><span>{trash ? "In Trash. Restore to resume the conversation." : "Report management"}</span><button type="button" className="fb-delete-button" disabled={!!updatingId} onClick={() => moveReport(filteredSelection)}>{trash ? "Restore feedback" : "Delete feedback"}</button></div>
               <div className="fb-inbox-section"><h2>Report details</h2><h3>What they noticed</h3><p className="fb-inbox-body">{filteredSelection.what_noticed || "No description provided."}</p>
                 {filteredSelection.suggested_change && <><h3>Suggested change</h3><p className="fb-inbox-body">{filteredSelection.suggested_change}</p></>}
                 {!!filteredSelection.attachments?.length && <><h3>Attachments ({filteredSelection.attachments.length})</h3><FeedbackFiles files={filteredSelection.attachments}/></>}
                 <div className="fb-inbox-page"><span>{filteredSelection.page_label || "Page unavailable"}{filteredSelection.process_id ? " · " + filteredSelection.process_id : ""}{filteredSelection.active_common_issue ? " · " + filteredSelection.active_common_issue : ""}</span><button type="button" onClick={() => onOpenPage?.(filteredSelection)}>Open Page</button></div>
               </div>
-              <div className="fb-inbox-section"><div className="fb-inbox-section-heading"><h2>Private conversation</h2>{filteredSelection.reporter_user_id && <button type="button" onClick={() => { setReplyId(value => value === filteredSelection.id ? "" : filteredSelection.id); if (!adminId) openMessaging(); }}>{replyId === filteredSelection.id ? "Close private reply" : "Reply privately"}</button>}</div>
-                {replyId === filteredSelection.id && adminId ? <PrivateConversation key={filteredSelection.id} recipientId={filteredSelection.reporter_user_id} feedbackId={filteredSelection.id} ownUserId={adminId} title="Private feedback conversation"/> : <p>Open the conversation to read or send a private reply.</p>}
+              <div className="fb-inbox-section"><div className="fb-inbox-section-heading"><h2>Private conversation</h2>{!trash && filteredSelection.reporter_user_id && <button type="button" onClick={() => { setReplyId(value => value === filteredSelection.id ? "" : filteredSelection.id); if (!adminId) openMessaging(); }}>{replyId === filteredSelection.id ? "Close private reply" : "Reply privately"}</button>}</div>
+                {!trash && replyId === filteredSelection.id && adminId ? <PrivateConversation key={filteredSelection.id} recipientId={filteredSelection.reporter_user_id} feedbackId={filteredSelection.id} ownUserId={adminId} title="Private feedback conversation"/> : <p>Open the conversation to read or send a private reply.</p>}
               </div>
               <details className="fb-inbox-context"><summary>Captured screen context</summary><dl>{[["Route",filteredSelection.route_id],["Selected tab",filteredSelection.selected_tab],["Section",filteredSelection.current_section],["Device filter",filteredSelection.active_device],["Caller role",filteredSelection.active_caller_role],["Common issue",filteredSelection.active_common_issue],["Process",filteredSelection.process_id],["Category",filteredSelection.category_id],["Viewport",filteredSelection.viewport_width && filteredSelection.viewport_height ? filteredSelection.viewport_width + " × " + filteredSelection.viewport_height : ""],["Page path",[filteredSelection.page_path,filteredSelection.page_hash].filter(Boolean).join("")],["Browser",filteredSelection.browser_user_agent],["Client time",filteredSelection.client_reported_at ? dateLabel(filteredSelection.client_reported_at) : ""]].map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value || "—"}</dd></div>)}</dl></details>
               {updatingId === filteredSelection.id && <p role="status">Saving status…</p>}

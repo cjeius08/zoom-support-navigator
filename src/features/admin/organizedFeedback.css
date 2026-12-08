@@ -60,3 +60,6 @@
 @media(max-width:1150px) { .organized-feedback .fb-inbox-toolbar { grid-template-columns:repeat(3,minmax(0,1fr)); } .organized-feedback .fb-inbox-search { grid-column:1/-1; } }
 @media(max-width:1000px) { .organized-feedback .fb-inbox-grid { grid-template-columns:minmax(0,1fr); } .organized-feedback .fb-inbox-grid:not(.showing-detail) .fb-inbox-detail,.organized-feedback .fb-inbox-grid.showing-detail .fb-inbox-list { display:none; } .organized-feedback .fb-inbox-back { display:inline-flex; margin-bottom:12px; } .organized-feedback .fb-inbox-list { max-height:none; } }
 @media(max-width:480px) { .organized-feedback .fb-inbox-toolbar { grid-template-columns:repeat(2,minmax(0,1fr)); } .organized-feedback .fb-inbox-detail { padding:12px; } .organized-feedback .fb-inbox-context dl { grid-template-columns:minmax(0,1fr); } }
+
+.organized-feedback .fb-delete-button{color:#a52b38!important;border-color:#b96a73!important;background:transparent!important}.organized-feedback .fb-inbox-page:has(.fb-delete-button){margin-top:12px}
+html[data-theme=night] .organized-feedback .fb-delete-button{color:#ffb8ae!important}

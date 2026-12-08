@@ -1,0 +1,13 @@
+.ozzie-notifications{--nt-bg:#fff;--nt-soft:#edf4ff;--nt-ink:#19344f;--nt-muted:#50647b;--nt-border:#c8d7e6;--nt-blue:#165eb7;color:var(--nt-ink);min-width:0}
+html[data-theme=night] .ozzie-notifications{--nt-bg:#142333;--nt-soft:#213e60;--nt-ink:#edf5ff;--nt-muted:#b7cadd;--nt-border:#36506a;--nt-blue:#91c4ff}
+.ozzie-notifications .notice-heading,.ozzie-notifications .notice-actions,.ozzie-notifications .notice-filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ozzie-notifications .notice-heading{justify-content:space-between;margin-bottom:18px}.ozzie-notifications .notice-heading h1{margin:4px 0}.ozzie-notifications .notice-heading p{margin:4px 0;color:var(--nt-muted)}
+html:is([data-theme=day],[data-theme=night]) .app-shell-horizontal .ozzie-notifications button{background:var(--nt-bg)!important;color:var(--nt-ink)!important;border:1px solid var(--nt-border)!important;border-radius:7px;padding:8px 12px;min-height:36px}
+html:is([data-theme=day],[data-theme=night]) .app-shell-horizontal .ozzie-notifications button[aria-pressed=true]{background:var(--nt-soft)!important;border-color:var(--nt-blue)!important}
+.ozzie-notifications .notice-list{display:grid;gap:8px;margin-top:16px}.ozzie-notifications .notice-row{display:flex;align-items:flex-start;gap:12px;min-width:0;padding:14px;background:var(--nt-bg);border:1px solid var(--nt-border);border-radius:9px}
+.ozzie-notifications .notice-row.unread{border-left:3px solid var(--nt-blue);background:var(--nt-soft)}
+.ozzie-notifications .notice-icon{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--nt-soft);color:var(--nt-blue)}
+.ozzie-notifications .notice-copy{flex:1;min-width:0;overflow-wrap:anywhere}.ozzie-notifications .notice-copy p{margin:6px 0;line-height:1.5}.ozzie-notifications time,.ozzie-notifications .notice-foot{color:var(--nt-muted);font-size:.82rem}.ozzie-notifications .notice-unread{margin-left:8px;color:var(--nt-blue);font-size:.76rem}
+.ozzie-notifications .notice-empty{padding:32px;text-align:center;background:var(--nt-bg);border:1px solid var(--nt-border);border-radius:9px;margin-top:16px}
+.header-updates-button.ozzie-notification-bell{position:relative!important}.ozzie-notification-count{position:absolute;top:-4px;right:-5px;min-width:17px;height:17px;padding:0 3px;border-radius:9px;background:#b42332;color:#fff!important;font-size:10px;font-weight:700;display:grid;place-items:center;box-sizing:border-box}
+@media(max-width:640px){.ozzie-notifications .notice-row{flex-wrap:wrap}.ozzie-notifications .notice-row .notice-actions{width:100%;justify-content:flex-end}}
