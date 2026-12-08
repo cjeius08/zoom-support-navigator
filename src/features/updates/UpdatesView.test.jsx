@@ -52,3 +52,17 @@ it('shows the Batch 10 and Batch 11 announcements and filters release history wi
   expect(search).toHaveValue('')
   expect(screen.getByRole('heading', { name: /Batch 11 — Find Updates Faster/ })).toBeInTheDocument()
 })
+
+it('excludes maintenance and administrative feedback changes from member history and direct-entry searches', () => {
+  render(<UpdatesView isAdmin={false} initialEntryId="emergency-404-admin-only-20261205" />)
+  expect(screen.queryByRole('heading', { name: 'Temporary Unavailable Page — Admin Workspace Only' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Organized Admin Feedback Queue and Private Messaging' })).not.toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Private Feedback Replies and File Attachments' })).toBeInTheDocument()
+  fireEvent.change(screen.getByRole('searchbox', { name: 'Find an update' }), {target:{value:'Temporary Unavailable Page'}})
+  expect(screen.getByText('No updates match your search.')).toBeInTheDocument()
+})
+it('retains maintenance history and separate admin feedback notes for administrators', () => {
+  render(<UpdatesView isAdmin />)
+  expect(screen.getByRole('heading', { name: 'Temporary Unavailable Page — Admin Workspace Only' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Organized Admin Feedback Queue and Private Messaging' })).toBeInTheDocument()
+})

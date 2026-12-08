@@ -1,9 +1,20 @@
 import { useState } from 'react'
 import { FeedbackForm } from './FeedbackForm'
 import { FeedbackInbox } from './FeedbackInbox'
+import './memberFeedback.css'
 
 export function FeedbackPage({ onSubmit, onCancel = () => {} }) {
   const [sent, setSent] = useState(false)
   const [inbox, setInbox] = useState(false)
-  return <section className="console-view feedback-page"><p className="eyebrow">Support Console</p><h1>Feedback</h1><p>Report missing information, a process issue, or a Console improvement. Your report includes only the page context you choose—not customer or call content.</p><div className="private-feedback-tabs"><button type="button" aria-pressed={!inbox} onClick={() => setInbox(false)}>New feedback</button><button type="button" aria-pressed={inbox} onClick={() => setInbox(true)}>My messages</button></div>{inbox ? <FeedbackInbox /> : sent ? <div className="empty-state"><h2>Feedback sent</h2><p>Thank you. JA can review the report in the Feedback Queue.</p><button onClick={() => setSent(false)}>Send another report</button></div> : <div className="feedback-form-panel"><FeedbackForm context={{ route_id: 'feedback', page_label: 'Feedback' }} onCancel={onCancel} onSubmit={async (payload) => { await onSubmit(payload); setSent(true) }} /></div>}</section>
+  return <section className="console-view feedback-page member-feedback">
+    <header className="mf-heading"><p className="eyebrow">Support workspace</p><h1>Feedback & Messages</h1><p>Report an issue, track your feedback, or contact your workspace admin privately.</p></header>
+    <nav className="mf-tabs" aria-label="Feedback navigation">
+      <button type="button" aria-pressed={!inbox} onClick={() => setInbox(false)}>New feedback</button>
+      <button type="button" aria-pressed={inbox} onClick={() => setInbox(true)}>My messages</button>
+    </nav>
+    <div hidden={!inbox}>{inbox && <FeedbackInbox />}</div>
+    <div hidden={inbox}>
+      {sent ? <div className="mf-success"><h2>Feedback sent</h2><p>Your report is ready for admin review. Follow its progress or continue the conversation in My messages.</p><div className="mf-actions"><button type="button" onClick={() => setInbox(true)}>View my messages</button><button type="button" onClick={() => setSent(false)}>Send another report</button></div></div> : <div className="feedback-form-panel mf-form"><FeedbackForm context={{ route_id: 'feedback', page_label: 'Feedback' }} onCancel={onCancel} onSubmit={async payload => { await onSubmit(payload); setSent(true) }} /></div>}
+    </div>
+  </section>
 }

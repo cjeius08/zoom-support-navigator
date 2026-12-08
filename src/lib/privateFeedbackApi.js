@@ -73,7 +73,7 @@ export async function downloadFeedbackFile(file) {
 export async function loadOwnFeedback() {
   const userId = await currentFeedbackUser()
   const { data, error } = await supabase.from('zoom_feedback_reports')
-    .select('id,what_noticed,status,created_at,attachments')
+    .select('id,type,what_noticed,suggested_change,status,created_at,attachments')
     .eq('reporter_user_id', userId).order('created_at', { ascending: false }).limit(200)
   if (error) throw error
   return data || []

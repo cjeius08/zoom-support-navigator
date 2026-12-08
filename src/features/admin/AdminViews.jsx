@@ -19,6 +19,7 @@ import { CallNotesReport } from "./CallNotesReport";
 import { FeedbackFiles, PrivateConversation } from "../feedback/PrivateConversation";
 import { currentFeedbackUser } from "../../lib/privateFeedbackApi";
 import "../feedback/privateFeedback.css";
+import "./organizedFeedback.css";
 
 function useData(loader, refreshKey = 0) {
   const [state, setState] = useState({ loading: true, data: null, error: "" });
@@ -1222,244 +1223,158 @@ const FEEDBACK_STATUSES = ["new", "reviewing", "planned", "resolved", "closed", 
 
 
 export function FeedbackQueue({ onOpenPage }) {
-  const [replyId, setReplyId] = useState("");
+  const [selectedId, setSelectedId] = useState("");
+  const [mode, setMode] = useState("reports");
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [type, setType] = useState("all");
+  const [sort, setSort] = useState("newest");
+  const [memberQuery, setMemberQuery] = useState("");
   const [directRecipient, setDirectRecipient] = useState("");
-  const [directOpen, setDirectOpen] = useState(false);
+  const [replyId, setReplyId] = useState("");
   const [adminId, setAdminId] = useState("");
   const [messageError, setMessageError] = useState("");
-  async function openMessaging() {
-    try { setAdminId(await currentFeedbackUser()); setMessageError(""); }
-    catch (error) { setMessageError(error.message || "Could not open private messaging."); }
-  }
   const [refreshVersion, setRefreshVersion] = useState(0);
   const [updatingId, setUpdatingId] = useState("");
   const [actionError, setActionError] = useState("");
   const [queueMinimized, setQueueMinimized] = useState(false);
+  const [mobileDetail, setMobileDetail] = useState(false);
   const queueScrollPosition = useRef(0);
-  const [expandedIds, setExpandedIds] = useState(() => new Set());
   const loader = useCallback(() => loadFeedback(), []);
   const teamLoader = useCallback(() => loadTeam(), []);
   const state = useData(loader, refreshVersion);
   const teamState = useData(teamLoader);
-  const profilesById = useMemo(
-    () => new Map((teamState.data || []).filter(person => person.id).map(person => [person.id, person])),
-    [teamState.data],
-  );
-
-  function toggleExpanded(itemId) {
-    setExpandedIds(current => {
-      const next = new Set(current);
-      if (next.has(itemId)) next.delete(itemId);
-      else next.add(itemId);
-      return next;
-    });
+  const profilesById = useMemo(() => new Map((teamState.data || []).filter(person => person.id).map(person => [person.id, person])), [teamState.data]);
+  const items = state.data || [];
+  const selected = items.find(item => item.id === selectedId);
+  const activeStatuses = ["new", "reviewing", "planned"];
+  const types = [...new Set(items.map(item => item.type).filter(Boolean))].sort();
+  const displayLabel = value => String(value || "feedback").replaceAll("_", " ");
+  const dateLabel = value => value ? new Date(value).toLocaleString() : "Time unavailable";
+  const nameOf = item => {
+    const person = profilesById.get(item.reporter_user_id);
+    return person?.username || person?.initials || (teamState.loading ? "Loading submitter…" : "Unknown submitter");
+  };
+  const roleOf = person => person ? person.role === "creator_admin" ? "Admin" : person.workspace_role === "lead" ? "Lead" : "Member" : teamState.loading ? "Loading role…" : "Role unavailable";
+  const visible = items.filter(item => {
+    const matchStatus = filter === "all" || (filter === "active" ? ["reviewing", "planned"].includes(item.status) : filter === "completed" ? !activeStatuses.includes(item.status) : item.status === filter);
+    const haystack = [nameOf(item), item.what_noticed, item.suggested_change, item.page_label, item.process_id, item.type, item.status].join(" ").toLowerCase();
+    return matchStatus && (type === "all" || item.type === type) && haystack.includes(query.trim().toLowerCase());
+  }).sort((a, b) => (sort === "oldest" ? 1 : -1) * (new Date(a.created_at || 0) - new Date(b.created_at || 0)));
+  const members = (teamState.data || []).filter(person => person.id && person.id !== adminId && [person.username, person.initials].join(" ").toLowerCase().includes(memberQuery.trim().toLowerCase()));
+  const filteredSelection = selected && visible.some(item => item.id === selected.id) ? selected : null;
+  async function openMessaging() {
+    setMessageError("");
+    try { setAdminId(await currentFeedbackUser()); }
+    catch (error) { setMessageError(error.message || "Could not open private messaging."); }
   }
-
   function toggleQueueMinimized() {
     if (queueMinimized) {
       setQueueMinimized(false);
       window.requestAnimationFrame(() => window.scrollTo(0, queueScrollPosition.current));
-      return;
+    } else {
+      queueScrollPosition.current = window.scrollY || 0;
+      setQueueMinimized(true);
     }
-    queueScrollPosition.current = window.scrollY || 0;
-    setQueueMinimized(true);
   }
-
   async function changeStatus(item, status) {
     if (status === item.status || updatingId) return;
     setUpdatingId(item.id);
     setActionError("");
-    try {
-      await updateFeedbackStatus(item.id, status);
-      setRefreshVersion((value) => value + 1);
-    } catch (error) {
-      setActionError(error.message);
-    } finally {
-      setUpdatingId("");
-    }
+    try { await updateFeedbackStatus(item.id, status); setRefreshVersion(value => value + 1); }
+    catch (error) { setActionError(error.message); }
+    finally { setUpdatingId(""); }
+  }
+  function openReport(item) {
+    if (selectedId === item.id && mobileDetail) { setSelectedId(""); setMobileDetail(false); return; }
+    setSelectedId(item.id);
+    setMobileDetail(true);
+  }
+  function showDirect() {
+    setMode("direct");
+    setMobileDetail(false);
+    if (!adminId) openMessaging();
+  }
+  function reporterIdentity(item) {
+    const person = profilesById.get(item.reporter_user_id);
+    const image = avatarUrl(person?.avatar_id);
+    return <span className="fb-inbox-person">{image ? <img src={image} alt="" /> : <span className="fb-inbox-avatar">{person?.initials || "?"}</span>}<span><strong>{nameOf(item)}</strong><small>{roleOf(person)}</small></span></span>;
   }
 
-  return (
-    <section className="console-view feedback-queue">
-      <p className="eyebrow">Admin only</p>
-      <div className="feedback-queue-heading">
-        <div>
-          <h1>Feedback Queue</h1>
-          <p>
-            Review user reports, update their status, and jump back to the stored
-            safe page or process context.
-          </p>
+  return <section className="console-view feedback-queue organized-feedback">
+    <div className="fb-inbox-heading">
+      <div><p className="eyebrow">Admin workspace</p><h1>Feedback Queue</h1><p>Review reports and reply privately to members.</p></div>
+      <div className="fb-inbox-actions">
+        <button type="button" onClick={() => setRefreshVersion(value => value + 1)} disabled={state.loading}>Refresh reports</button>
+        <button type="button" aria-controls="feedback-queue-panel" aria-expanded={!queueMinimized} onClick={toggleQueueMinimized}>{queueMinimized ? "Restore Feedback Queue" : "Minimize Feedback Queue"}</button>
+      </div>
+    </div>
+    {queueMinimized && <p role="status">Queue minimized. Your selection is retained.</p>}
+    {actionError && <p role="alert">{actionError}</p>}
+    {messageError && <div role="alert">{messageError} <button type="button" onClick={openMessaging}>Retry connection</button></div>}
+    <div id="feedback-queue-panel" hidden={queueMinimized}>
+      <div className="fb-inbox-modes" aria-label="Feedback workspace">
+        <button type="button" aria-pressed={mode === "reports"} onClick={() => { setMode("reports"); setMobileDetail(false); }}>Feedback reports <span>{items.length}</span></button>
+        <button type="button" aria-pressed={mode === "direct"} onClick={showDirect}>Direct messages</button>
+      </div>
+      <div hidden={mode !== "reports"}>
+        {state.loading && <p role="status">Loading secure reports…</p>}
+        {state.error && <p role="alert">{state.error}</p>}
+        <div className="fb-inbox-filters" aria-label="Filter feedback reports">
+          {[["all","All reports",items.length],["new","New",items.filter(item => item.status === "new").length],["active","In progress",items.filter(item => ["reviewing","planned"].includes(item.status)).length],["completed","Completed",items.filter(item => !activeStatuses.includes(item.status)).length]].map(([value,label,count]) =>
+            <button type="button" key={value} aria-pressed={filter === value} onClick={() => { setFilter(value); setMobileDetail(false); }}>{label} <span>{count}</span></button>)}
         </div>
-        <button
-          type="button"
-          className="feedback-queue-minimize"
-          aria-controls="feedback-queue-panel"
-          aria-expanded={!queueMinimized}
-          onClick={toggleQueueMinimized}
-        >
-          {queueMinimized ? "Restore Feedback Queue" : "Minimize Feedback Queue"}
-        </button>
-      </div>
-      <button type="button" onClick={() => { setDirectOpen(value => !value); if (!directOpen) openMessaging(); }}>{directOpen ? "Close direct messages" : "New private message"}</button>
-      {messageError && <p role="alert">{messageError}</p>}
-      {directOpen && <section className="private-admin-compose"><h2>Direct message a member</h2><label>Recipient<select value={directRecipient} onChange={event => setDirectRecipient(event.target.value)}><option value="">Choose a member</option>{(teamState.data || []).filter(person => person.id && person.id !== adminId).map(person => <option key={person.id} value={person.id}>{person.username || person.initials || "Member"}</option>)}</select></label>{directRecipient && adminId && <PrivateConversation key={directRecipient} recipientId={directRecipient} ownUserId={adminId} title="Direct conversation" />}</section>}
-      {queueMinimized && (
-        <p className="feedback-queue-minimized-note" role="status">
-          The queue is minimized. Your expanded item and scroll position are saved.
-        </p>
-      )}
-      {actionError && <p role="alert">{actionError}</p>}
-      <div id="feedback-queue-panel" hidden={queueMinimized}>
-        <State state={state}>
-          {(items) =>
-            items.length ? (
-              <div className="feedback-list">
-                {items.map((item) => {
-                  const reporter = profilesById.get(item.reporter_user_id);
-                  const reporterName = reporter?.username || reporter?.initials || (teamState.loading ? "Loading submitter…" : "Unknown submitter");
-                  const reporterRole = teamState.loading
-                    ? "Loading role…"
-                    : reporter
-                      ? reporter.role === "creator_admin"
-                        ? "Admin"
-                        : reporter.workspace_role === "lead"
-                          ? "Lead"
-                          : "Member"
-                      : "Role unavailable";
-                  const reporterAvatar = avatarUrl(reporter?.avatar_id);
-                  const expanded = expandedIds.has(item.id);
-                  const submittedAt = item.created_at
-                    ? new Date(item.created_at).toLocaleString()
-                    : "Time unavailable";
-                  const reporterMeta = reporter
-                    ? (reporter.initials ? reporter.initials + " · " : "") + reporterRole
-                    : reporterRole;
-
-                  return (
-                    <article key={item.id} className={"feedback-item" + (expanded ? " is-expanded" : "")}>
-                      <header className="feedback-item-row">
-                        <button
-                          type="button"
-                          className="feedback-item-toggle"
-                          aria-expanded={expanded}
-                          aria-label={(expanded ? "Collapse" : "Expand") + " feedback " + item.id}
-                          onClick={() => toggleExpanded(item.id)}
-                        >
-                          <span className="feedback-item-type">
-                            {(item.type || "feedback").replaceAll("_", " ")}
-                          </span>
-                          <span className="feedback-reporter">
-                            {reporterAvatar
-                              ? <img src={reporterAvatar} alt="" />
-                              : <span className="feedback-avatar-fallback">{reporter?.initials || "?"}</span>}
-                            <span>
-                              <strong>{reporterName}</strong>
-                              <small>{reporterMeta}</small>
-                            </span>
-                          </span>
-                          <time className="feedback-submitted-at" dateTime={item.created_at || undefined}>
-                            {submittedAt}
-                          </time>
-                          <span className="feedback-item-chevron" aria-hidden="true">{expanded ? "−" : "+"}</span>
-                        </button>
-                        <label className="feedback-status-control">
-                          <span className="sr-only">Status</span>
-                          <select
-                            aria-label={"Status for feedback " + item.id}
-                            value={item.status}
-                            disabled={updatingId === item.id}
-                            onChange={(event) => changeStatus(item, event.target.value)}
-                          >
-                            {FEEDBACK_STATUSES.map((status) => (
-                              <option value={status} key={status}>{status}</option>
-                            ))}
-                          </select>
-                        </label>
-                      </header>
-                      {item.what_noticed && (
-                        <p className="feedback-item-preview">{item.what_noticed}</p>
-                      )}
-
-                      {expanded && (
-                        <div className="feedback-item-details">
-                          <div className="feedback-item-submitter">
-                            {reporterAvatar
-                              ? <img src={reporterAvatar} alt="" />
-                              : <span className="feedback-avatar-fallback">{reporter?.initials || "?"}</span>}
-                            <div>
-                              <strong>{reporterName}</strong>
-                              <small>{reporterMeta}</small>
-                            </div>
-                          </div>
-                          <p className="feedback-item-description">
-                            <b>What they noticed</b>
-                            <span>{item.what_noticed || "No description provided."}</span>
-                          </p>
-                          <FeedbackFiles files={item.attachments || []} />
-                          {item.reporter_user_id && <><button type="button" onClick={() => { setReplyId(value => value === item.id ? "" : item.id); if (replyId !== item.id) openMessaging(); }}>{replyId === item.id ? "Close private reply" : "Reply privately"}</button>{replyId === item.id && adminId && <PrivateConversation key={item.id} recipientId={item.reporter_user_id} feedbackId={item.id} ownUserId={adminId} title="Private feedback conversation" />}</>}
-                          {item.suggested_change && (
-                            <p className="feedback-item-suggestion">
-                              <b>Suggested change</b>
-                              <span>{item.suggested_change}</span>
-                            </p>
-                          )}
-                          <p className="feedback-item-submitted">
-                            <b>Submitted</b>
-                            <time dateTime={item.created_at || undefined}>{submittedAt}</time>
-                          </p>
-                          <div className="feedback-context-row">
-                            <small>
-                              {item.page_label || "Page unavailable"}
-                              {item.process_id ? " · " + item.process_id : ""}
-                              {item.active_common_issue ? " · " + item.active_common_issue : ""}
-                            </small>
-                            <button type="button" onClick={() => onOpenPage?.(item)}>Open Page</button>
-                          </div>
-                          <details className="feedback-screen-context">
-                            <summary>Captured screen context</summary>
-                            <dl>
-                              <div><dt>Route</dt><dd>{item.route_id || "—"}</dd></div>
-                              <div><dt>Selected tab</dt><dd>{item.selected_tab || "—"}</dd></div>
-                              <div><dt>Section</dt><dd>{item.current_section || "—"}</dd></div>
-                              <div><dt>Device filter</dt><dd>{item.active_device || "—"}</dd></div>
-                              <div><dt>Caller role</dt><dd>{item.active_caller_role || "—"}</dd></div>
-                              <div><dt>Common issue</dt><dd>{item.active_common_issue || "—"}</dd></div>
-                              <div><dt>Process</dt><dd>{item.process_id || "—"}</dd></div>
-                              <div><dt>Category</dt><dd>{item.category_id || "—"}</dd></div>
-                              <div><dt>Viewport</dt><dd>{item.viewport_width && item.viewport_height ? item.viewport_width + " × " + item.viewport_height : "—"}</dd></div>
-                              <div><dt>Page path</dt><dd>{[item.page_path, item.page_hash].filter(Boolean).join("") || "—"}</dd></div>
-                              <div className="feedback-context-wide"><dt>Browser</dt><dd>{item.browser_user_agent || "—"}</dd></div>
-                              <div><dt>Client time</dt><dd>{item.client_reported_at ? new Date(item.client_reported_at).toLocaleString() : "—"}</dd></div>
-                            </dl>
-                          </details>
-                          {updatingId === item.id && <small role="status">Saving…</small>}
-                          {item.history?.length > 0 && (
-                            <div className="feedback-history">
-                              <small>Status history</small>
-                              <ul>
-                                {item.history.slice(-3).map((history, index) => (
-                                  <li key={history.created_at + "-" + index}>
-                                    {history.previous_status || "new"} → {history.new_status}
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </article>
-                  );
-                })}
+        <div className="fb-inbox-toolbar">
+          <label className="fb-inbox-search">Search reports<input type="search" value={query} placeholder="Search sender, issue or page…" onChange={event => { setQuery(event.target.value); setMobileDetail(false); }} /></label>
+          <label>Status<select value={filter} onChange={event => { setFilter(event.target.value); setMobileDetail(false); }}><option value="all">All statuses</option><option value="active">In progress</option><option value="completed">Completed</option>{FEEDBACK_STATUSES.map(status => <option key={status} value={status}>{status}</option>)}</select></label>
+          <label>Type<select value={type} onChange={event => { setType(event.target.value); setMobileDetail(false); }}><option value="all">All types</option>{types.map(value => <option key={value} value={value}>{displayLabel(value)}</option>)}</select></label>
+          <label>Sort<select value={sort} onChange={event => setSort(event.target.value)}><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
+        </div>
+        <div className={"fb-inbox-grid" + (mobileDetail && filteredSelection ? " showing-detail" : "")}>
+          <section className="fb-inbox-list" aria-label="Feedback reports list">
+            <div className="fb-inbox-list-heading"><strong>Reports</strong><span>{visible.length} shown</span></div>
+            {visible.map(item => <button type="button" key={item.id} className="fb-inbox-row" aria-expanded={!!filteredSelection && selectedId === item.id} aria-label={(filteredSelection && selectedId === item.id ? "Collapse" : "Expand") + " feedback " + item.id} onClick={() => openReport(item)}>
+              <span className="fb-inbox-row-top">{reporterIdentity(item)}<span className={"fb-inbox-status status-" + item.status}>{item.status}</span></span>
+              <span className="fb-inbox-preview">{item.what_noticed || "No description provided."}</span>
+              <span className="fb-inbox-row-meta"><span>{displayLabel(item.type)} · {item.page_label || "Page unavailable"}{item.attachments?.length ? " · " + item.attachments.length + " files" : ""}</span><time dateTime={item.created_at || undefined}>{dateLabel(item.created_at)}</time></span>
+            </button>)}
+            {!state.loading && !state.error && !visible.length && <div className="fb-inbox-empty"><strong>{items.length ? "No matching reports" : "No feedback yet"}</strong><p>{items.length ? "Try a different search or filter." : "Submitted user reports will appear here."}</p></div>}
+          </section>
+          <section className="fb-inbox-detail" aria-label="Selected feedback report">
+            {!filteredSelection ? <div className="fb-inbox-empty"><h2>Select a report</h2><p>Read the report, update its status or open a private reply.</p></div> : <>
+              <button className="fb-inbox-back" type="button" onClick={() => setMobileDetail(false)}>← Back to reports</button>
+              <div className="fb-inbox-detail-heading">
+                <div>{reporterIdentity(filteredSelection)}<p>{displayLabel(filteredSelection.type)} · {dateLabel(filteredSelection.created_at)}</p></div>
+                <label>Status<select aria-label={"Status for feedback " + filteredSelection.id} value={filteredSelection.status} disabled={!!updatingId} onChange={event => changeStatus(filteredSelection, event.target.value)}>{FEEDBACK_STATUSES.map(status => <option value={status} key={status}>{status}</option>)}</select></label>
               </div>
-            ) : (
-              <div className="empty-state">
-                <h2>No feedback yet</h2>
-                <p>Submitted user reports will appear here.</p>
+              <div className="fb-inbox-section"><h2>Report details</h2><h3>What they noticed</h3><p className="fb-inbox-body">{filteredSelection.what_noticed || "No description provided."}</p>
+                {filteredSelection.suggested_change && <><h3>Suggested change</h3><p className="fb-inbox-body">{filteredSelection.suggested_change}</p></>}
+                {!!filteredSelection.attachments?.length && <><h3>Attachments ({filteredSelection.attachments.length})</h3><FeedbackFiles files={filteredSelection.attachments}/></>}
+                <div className="fb-inbox-page"><span>{filteredSelection.page_label || "Page unavailable"}{filteredSelection.process_id ? " · " + filteredSelection.process_id : ""}{filteredSelection.active_common_issue ? " · " + filteredSelection.active_common_issue : ""}</span><button type="button" onClick={() => onOpenPage?.(filteredSelection)}>Open Page</button></div>
               </div>
-            )
-          }
-        </State>
+              <div className="fb-inbox-section"><div className="fb-inbox-section-heading"><h2>Private conversation</h2>{filteredSelection.reporter_user_id && <button type="button" onClick={() => { setReplyId(value => value === filteredSelection.id ? "" : filteredSelection.id); if (!adminId) openMessaging(); }}>{replyId === filteredSelection.id ? "Close private reply" : "Reply privately"}</button>}</div>
+                {replyId === filteredSelection.id && adminId ? <PrivateConversation key={filteredSelection.id} recipientId={filteredSelection.reporter_user_id} feedbackId={filteredSelection.id} ownUserId={adminId} title="Private feedback conversation"/> : <p>Open the conversation to read or send a private reply.</p>}
+              </div>
+              <details className="fb-inbox-context"><summary>Captured screen context</summary><dl>{[["Route",filteredSelection.route_id],["Selected tab",filteredSelection.selected_tab],["Section",filteredSelection.current_section],["Device filter",filteredSelection.active_device],["Caller role",filteredSelection.active_caller_role],["Common issue",filteredSelection.active_common_issue],["Process",filteredSelection.process_id],["Category",filteredSelection.category_id],["Viewport",filteredSelection.viewport_width && filteredSelection.viewport_height ? filteredSelection.viewport_width + " × " + filteredSelection.viewport_height : ""],["Page path",[filteredSelection.page_path,filteredSelection.page_hash].filter(Boolean).join("")],["Browser",filteredSelection.browser_user_agent],["Client time",filteredSelection.client_reported_at ? dateLabel(filteredSelection.client_reported_at) : ""]].map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value || "—"}</dd></div>)}</dl></details>
+              {updatingId === filteredSelection.id && <p role="status">Saving status…</p>}
+              {!!filteredSelection.history?.length && <div className="fb-inbox-section fb-inbox-history"><h3>Status history</h3><ul>{filteredSelection.history.slice(-3).map((history,index) => <li key={history.created_at + "-" + index}><span>{history.previous_status || "new"} → {history.new_status}</span><small>{dateLabel(history.created_at)}</small></li>)}</ul></div>}
+            </>}
+          </section>
+        </div>
       </div>
-    </section>
-  );
+      <div hidden={mode !== "direct"}>
+        <div className={"fb-inbox-grid" + (mobileDetail && directRecipient ? " showing-detail" : "")}>
+          <section className="fb-inbox-list" aria-label="Choose a member"><div className="fb-inbox-list-heading"><strong>Members</strong></div>
+            <label className="fb-inbox-member-search">Find a member<input type="search" placeholder="Name or initials…" value={memberQuery} onChange={event => setMemberQuery(event.target.value)}/></label>
+            {teamState.loading && <p role="status">Loading members…</p>}{teamState.error && <p role="alert">{teamState.error}</p>}
+            {members.map(person => <button type="button" className="fb-inbox-row" key={person.id} aria-pressed={directRecipient === person.id} onClick={() => { setDirectRecipient(person.id); setMobileDetail(true); }}>{reporterIdentity({reporter_user_id:person.id})}</button>)}
+            {!teamState.loading && !members.length && <p className="fb-inbox-empty">No matching members.</p>}
+          </section>
+          <section className="fb-inbox-detail" aria-label="Direct message conversation">
+            {directRecipient && adminId ? <><button type="button" className="fb-inbox-back" onClick={() => setMobileDetail(false)}>← Back to members</button><div className="fb-inbox-detail-heading">{reporterIdentity({reporter_user_id:directRecipient})}</div><PrivateConversation key={directRecipient} recipientId={directRecipient} ownUserId={adminId} title="Direct conversation"/></> : <div className="fb-inbox-empty"><h2>Choose a member</h2><p>Start or continue a private conversation.</p></div>}
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>;
 }

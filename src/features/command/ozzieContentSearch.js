@@ -72,7 +72,7 @@ function matchStrength(word,tokens) {
   return 0
 }
 function indexedEntries(isAdmin) {
-  const key=Boolean(isAdmin)
+  const key=isAdmin===true
   if(!CORPUS_CACHE.has(key))CORPUS_CACHE.set(key,searchableEntries(key).map(item=>({
     item,
     title:normalizeSearchText(item.title),

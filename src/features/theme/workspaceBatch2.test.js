@@ -41,8 +41,9 @@ describe('Batch 2 — compact feedback, analytics and data quality', () => {
       '.feedback-item-details',
       '.feedback-status-control select',
     ]) expect(css, name).toContain(name)
-    expect(usage).toContain('onClick={() => toggleExpanded(item.id)}')
-    expect(usage).toContain('onChange={(event) => changeStatus(item, event.target.value)}')
+    expect(usage).toContain('onClick={() => openReport(item)}')
+    expect(usage).toContain('onChange={event => changeStatus(filteredSelection, event.target.value)}')
+    expect(usage).toContain('aria-label="Selected feedback report"')
   })
 
   it('reflows analytics cards and keeps scrollable tables at 67% browser zoom', () => {

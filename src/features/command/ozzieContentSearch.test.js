@@ -61,3 +61,11 @@ describe('Ozzie-wide source-backed search', () => {
     expect(searchOzzieContent('How is a document manually shared?',{role:'Participant'}).some(x => x.kind === 'hub_reference')).toBe(false)
   })
 })
+
+it('excludes emergency maintenance notices from member search even after admin search', () => {
+  const title = 'Temporary Unavailable Page — Admin Workspace Only'
+  const id = 'emergency-404-admin-only-20261205'
+  expect(searchOzzieContent(title,{isAdmin:true,limit:50}).some(x => x.kind === 'update' && x.id === id)).toBe(true)
+  expect(searchOzzieContent(title,{isAdmin:false,limit:50}).some(x => x.kind === 'update' && x.id === id)).toBe(false)
+  expect(commandResults(title,{isAdmin:false}).some(x => x.id === id)).toBe(false)
+})

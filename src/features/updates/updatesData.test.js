@@ -22,6 +22,8 @@ it('keeps workspace metadata and update history complete and newest-first', () =
   // New releases can be prepended without invalidating historical entries.
   // Keep the newest announcements visible, while verifying the earlier
   // sequence and all previous records are still preserved.
+  const splitAdminIds = new Set(['admin-feedback-inbox-20261208','admin-saved-notes-owner-labels-20261106','admin-signin-diagnostics-20261020','admin-session-controls-20261020','admin-feedback-context-routing-20260923','admin-feedback-screen-context','admin-security-hardening-20260918'])
+  const originalHistory = data.updates.filter(entry => !splitAdminIds.has(entry.id))
   const newReleases = [
     'private-feedback-messages-20261208',
     'dual-navigation-workspace-20261208',
@@ -34,26 +36,26 @@ it('keeps workspace metadata and update history complete and newest-first', () =
     'recording-search-relevance-20261030',
     'role-aware-search-mobile-guides-20261030',
   ]
-  expect(data.updates.slice(0, 10).map(entry => entry.id)).toEqual(newReleases)
-  expect(data.updates[0].changed).toMatch(/private replies/)
-  expect(data.updates[1].changed).toMatch(/persistent desktop sidebar/)
-  expect(data.updates[2].changed).toMatch(/rotating banner/)
-  expect(data.updates[3].changed).toMatch(/creator_admin/)
-  expect(data.updates[4].changed).toMatch(/everyday Taglish caller phrases/)
-  expect(data.updates[4].changed).toMatch(/approved Host\/Participant/)
-  expect(data.updates[5].changed).toMatch(/more than Zoom troubleshooting/)
-  expect(data.updates[5].changed).toMatch(/does not search across other agents/)
-  expect(data.updates[6].changed).toMatch(/three clear areas/)
-  expect(data.updates[6].changed).toMatch(/13 topic-based procedures, 10 short FAQs, and 6 roadblock/)
-  expect(data.updates[6].changed).toMatch(/Needs source verification/)
-  expect(data.updates[7].changed).toMatch(/My Saved Notes/)
-  expect(data.updates[7].changed).toMatch(/owner filter/)
-  expect(data.updates[8].changed).toMatch(/recording-policy answer/)
-  expect(data.updates[9].changed).toMatch(/role-aware Smart Search/)
+  expect(originalHistory.slice(0, 10).map(entry => entry.id)).toEqual(newReleases)
+  expect(originalHistory[0].changed).toMatch(/private replies/)
+  expect(originalHistory[1].changed).toMatch(/persistent desktop sidebar/)
+  expect(originalHistory[2].changed).toMatch(/rotating banner/)
+  expect(originalHistory[3].changed).toMatch(/creator_admin/)
+  expect(originalHistory[4].changed).toMatch(/everyday Taglish caller phrases/)
+  expect(originalHistory[4].changed).toMatch(/approved Host\/Participant/)
+  expect(originalHistory[5].changed).toMatch(/more than Zoom troubleshooting/)
+  expect(originalHistory[5].changed).toMatch(/does not search across other agents/)
+  expect(originalHistory[6].changed).toMatch(/three clear areas/)
+  expect(originalHistory[6].changed).toMatch(/13 topic-based procedures, 10 short FAQs, and 6 roadblock/)
+  expect(originalHistory[6].changed).toMatch(/Needs source verification/)
+  expect(originalHistory[7].changed).toMatch(/My Saved Notes/)
+  expect(data.updates.find(entry => entry.id === 'admin-saved-notes-owner-labels-20261106').changed).toMatch(/owner filter/)
+  expect(originalHistory[8].changed).toMatch(/recording-policy answer/)
+  expect(originalHistory[9].changed).toMatch(/role-aware Smart Search/)
   // Keep the original historical sequence intact as new releases are prepended.
-  const priorHistoryStart = data.updates.findIndex(entry => entry.id === 'workspace-quick-page-and-live-tool-transitions-20261021')
+  const priorHistoryStart = originalHistory.findIndex(entry => entry.id === 'workspace-quick-page-and-live-tool-transitions-20261021')
   expect(priorHistoryStart).toBe(10)
-  expect(data.updates.slice(priorHistoryStart, priorHistoryStart + 9)).toEqual([
+  expect(originalHistory.slice(priorHistoryStart, priorHistoryStart + 9)).toEqual([
     expect.objectContaining({ id: 'workspace-quick-page-and-live-tool-transitions-20261021', date: '2026-10-21', audience: 'all' }),
     expect.objectContaining({ id: 'training-lessons-device-readable-day-night-20261021', date: '2026-10-21', audience: 'all' }),
     expect.objectContaining({ id: 'call-flow-report-button-overlap-fix-20261020', date: '2026-10-20', audience: 'all' }),
@@ -64,7 +66,7 @@ it('keeps workspace metadata and update history complete and newest-first', () =
     expect.objectContaining({ id: 'batch-11-searchable-updates-and-dashboard-release-links', date: '2026-10-16', audience: 'all' }),
     expect.objectContaining({ id: 'batch-10-global-command-center', date: '2026-10-16', audience: 'all' }),
   ])
-  expect(data.updates.slice(priorHistoryStart + 9, priorHistoryStart + 12)).toEqual(expect.arrayContaining([
+  expect(originalHistory.slice(priorHistoryStart + 9, priorHistoryStart + 12)).toEqual(expect.arrayContaining([
     expect.objectContaining({ id: 'ozzie-workspace-complete-uiux-revamp', date: '2026-10-16', audience: 'all' }),
     expect.objectContaining({ id: 'ozzie-dashboard-home-experience-refresh', date: '2026-10-16', audience: 'all' }),
     expect.objectContaining({ id: 'ozzie-navigation-accessibility-polish', date: '2026-10-16', audience: 'all' }),
@@ -280,7 +282,12 @@ it('publishes Batch 10 and Batch 11 to both Member and Admin update feeds withou
     expect(entry).toMatchObject({ date: '2026-10-16', audience: 'all' })
     expect(entry.changed.length).toBeGreaterThan(100)
     expect(entry.checks.length).toBeGreaterThanOrEqual(3)
-    expect(ids.indexOf(id)).toBeLessThan(ids.indexOf('workspace-quick-page-and-live-tool-transitions-20261021') + 10)
+    // Administrative notices may be inserted between public releases.
+    // Verify chronology in each audience's feed rather than a fixed raw offset.
+    const memberIds = data.updates.filter(item => item.audience === 'all').map(item => item.id)
+    expect(memberIds.indexOf(id)).toBeGreaterThan(memberIds.indexOf('workspace-quick-page-and-live-tool-transitions-20261021'))
+    expect(memberIds.indexOf(id)).toBeLessThan(memberIds.indexOf('ozzie-workspace-complete-uiux-revamp'))
+    expect(ids.indexOf(id)).toBeLessThan(ids.indexOf('ozzie-workspace-complete-uiux-revamp'))
   }
   expect(data.updates.find(item => item.id === 'batch-10-global-command-center').changed)
     .toMatch(/Ctrl\+K/)
@@ -295,4 +302,13 @@ it('keeps Batch 12 user-facing login and branding announcements visible', () => 
   expect(entry.changed).toMatch(/Username and Password/i)
   expect(entry.changed).toMatch(/FOR OGLETREE/i)
   expect(entry.checks.some(check => /Sign In/.test(check))).toBe(true)
+})
+
+it('classifies maintenance and split administrative notices as admin-only', () => {
+  const { updates } = JSON.parse(readFileSync(join(cwd(), 'src/features/updates/updatesData.json'), 'utf8'))
+  for (const id of ['emergency-404-admin-only-20261205','admin-feedback-inbox-20261208','admin-saved-notes-owner-labels-20261106','admin-signin-diagnostics-20261020','admin-session-controls-20261020','admin-feedback-context-routing-20260923','admin-feedback-screen-context','admin-security-hardening-20260918']) {
+    expect(updates.find(entry => entry.id === id)).toMatchObject({ audience: 'admin' })
+  }
+  expect(updates.find(entry => entry.id === 'private-feedback-messages-20261208').changed).not.toMatch(/admin Feedback Queue/i)
+  expect(updates.find(entry => entry.id === 'floating-call-notes-owner-labels-20261106').changed).not.toMatch(/Admin Saved Notes/)
 })
