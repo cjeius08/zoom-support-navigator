@@ -45,12 +45,12 @@
   }
 }
 
-/* Keep Call Notes distinct from the other three live-tool windows. */
+/* Keep the minimized notes chip compatible with the shared live-tool stack. */
 .app-shell-horizontal > .documentation-dock.documentation-dock-mini-chip {
-  top: auto !important;
+  top: calc(5.25rem + var(--tool-stack-offset, 0rem)) !important;
   left: auto !important;
   right: 12px !important;
-  bottom: calc(12px + var(--tool-stack-offset, 0rem)) !important;
+  bottom: auto !important;
   width: min(196px, calc(100vw - 24px)) !important;
   height: auto !important;
   min-width: 0 !important;
