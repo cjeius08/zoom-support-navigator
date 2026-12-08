@@ -60,3 +60,11 @@ it('keeps all expandable sidebar groups in normal document flow with compact lab
   expect(css).toMatch(/\.topnav-menu > button small\s*\{\s*display:\s*none\s*!important/)
   expect(css).toMatch(/\.topnav-menu > button\s*\{[^}]*grid-template-columns:\s*1rem minmax\(0, 1fr\)\s*!important/)
 })
+
+it('reserves a separate compact report button position when call notes are minimized', () => {
+  const css = readFileSync(join(cwd(), 'src/features/shell/dualNavigation.css'), 'utf8')
+  expect(css).toMatch(/body:has\(\.app-shell-horizontal > \.documentation-dock-mini-chip\) \.global-feedback-fab\s*\{[^}]*right:\s*auto\s*!important[^}]*left:\s*max\(12px,[^}]*width:\s*44px\s*!important/)
+  expect(css).toMatch(/body:has\(\.ozzie-dual-nav > \.documentation-dock-mini-chip\) \.global-feedback-fab\s*\{[^}]*left:\s*calc\(12rem \+ 12px\)/)
+  render(<AppShell profile={{username:'agent',initials:'AG',role:'agent'}} />)
+  expect(screen.getByRole('button', {name:'Report an issue'})).toHaveAttribute('title','Report an issue')
+})
