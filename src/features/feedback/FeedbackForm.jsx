@@ -1,5 +1,8 @@
 import { useId, useRef, useState } from 'react'
 
+import { AttachmentPicker } from './AttachmentPicker'
+import './privateFeedback.css'
+
 const TYPES = [['missing_information','Missing information'],['incorrect_outdated','Incorrect or outdated'],['not_working','Something not working'],['ui_ux','UI/UX issue'],['change_suggestion','Change suggestion']]
 
 export function FeedbackForm({ onSubmit, onCancel, context = {} }) {
@@ -9,6 +12,7 @@ export function FeedbackForm({ onSubmit, onCancel, context = {} }) {
   const [error, setError] = useState('')
   const [errorField, setErrorField] = useState('')
   const [saving, setSaving] = useState(false)
+  const [files, setFiles] = useState([])
   // Each form gets its own alert ID even when page + floating dialog coexist.
   const errorId = useId()
   const whatRef = useRef(null)
@@ -41,6 +45,7 @@ export function FeedbackForm({ onSubmit, onCancel, context = {} }) {
         what_noticed: what.trim(),
         suggested_change: suggestion.trim() || null,
         ...context,
+        ...(files.length ? { files } : {}),
       })
     } catch (submitError) {
       setError(submitError.message)
@@ -73,6 +78,7 @@ export function FeedbackForm({ onSubmit, onCancel, context = {} }) {
         aria-describedby={errorField === 'suggestion' ? errorId : undefined}
       />
     </label>
+    <AttachmentPicker files={files} onChange={setFiles} disabled={saving} />
     {error && <p id={errorId} role="alert">{error}</p>}
     <div className="dialog-actions">
       <button type="button" onClick={onCancel}>Cancel</button>
