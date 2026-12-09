@@ -154,6 +154,7 @@ export function Navigator({ theme = 'day', onThemeChange = () => {}, isAdmin = f
   const [callFlowExpanded, setCallFlowExpanded] = useState(false)
   const [searchMode, setSearchMode] = useState(initialSearchMode)
   const [callStageIndex, setCallStageIndex] = useState(0)
+  const [callTrackerMinimized, setCallTrackerMinimized] = useState(false)
   const [newCallConfirmOpen, setNewCallConfirmOpen] = useState(false)
   const newCallDialogRef = useRef(null)
   const searchInputRef = useRef(null)
@@ -932,7 +933,7 @@ export function Navigator({ theme = 'day', onThemeChange = () => {}, isAdmin = f
     </section>
 
     {selectedHostRoute && <HostSupportDrawer
-      callTracker={searchMode === 'answers' ? <CompactCallTracker placement="drawer" index={callStageIndex} onChange={setCallStageIndex} /> : null}
+      callTracker={searchMode === 'answers' ? <CompactCallTracker placement="drawer" index={callStageIndex} onChange={setCallStageIndex} minimized={callTrackerMinimized} onMinimizedChange={setCallTrackerMinimized} /> : null}
       route={selectedHostRoute}
       initialDevice={callContext.device}
       onClose={closeHostSupport}
@@ -942,7 +943,7 @@ export function Navigator({ theme = 'day', onThemeChange = () => {}, isAdmin = f
       onTrackEvent={onTrackEvent}
     />}
     {selectedHostRoadblock && <HostSupportDrawer
-      callTracker={searchMode === 'answers' ? <CompactCallTracker placement="drawer" index={callStageIndex} onChange={setCallStageIndex} /> : null}
+      callTracker={searchMode === 'answers' ? <CompactCallTracker placement="drawer" index={callStageIndex} onChange={setCallStageIndex} minimized={callTrackerMinimized} onMinimizedChange={setCallTrackerMinimized} /> : null}
       roadblock={selectedHostRoadblock}
       initialDevice={callContext.device}
       onClose={closeHostSupport}
@@ -951,7 +952,7 @@ export function Navigator({ theme = 'day', onThemeChange = () => {}, isAdmin = f
       onTrackEvent={onTrackEvent}
     />}
     {selected&&<ProcessDrawer
-      callTracker={searchMode === 'answers' ? <CompactCallTracker placement="drawer" index={callStageIndex} onChange={setCallStageIndex} /> : null}
+      callTracker={searchMode === 'answers' ? <CompactCallTracker placement="drawer" index={callStageIndex} onChange={setCallStageIndex} minimized={callTrackerMinimized} onMinimizedChange={setCallTrackerMinimized} /> : null}
       process={selected}
       onClose={closeSelectedProcess}
       onOpenTraining={onOpenTraining}
@@ -988,7 +989,7 @@ export function Navigator({ theme = 'day', onThemeChange = () => {}, isAdmin = f
     </div>}
 
     {selectedRoute&&<CommonIssueDrawer
-      callTracker={searchMode === 'answers' ? <CompactCallTracker placement="drawer" index={callStageIndex} onChange={setCallStageIndex} /> : null}
+      callTracker={searchMode === 'answers' ? <CompactCallTracker placement="drawer" index={callStageIndex} onChange={setCallStageIndex} minimized={callTrackerMinimized} onMinimizedChange={setCallTrackerMinimized} /> : null}
       route={selectedRoute}
       callContext={callContext}
       onClose={()=>setSelectedRoute(null)}
@@ -1002,6 +1003,6 @@ export function Navigator({ theme = 'day', onThemeChange = () => {}, isAdmin = f
       onToggleFavorite={() => onToggleFavorite('common_issue', selectedRoute.id)}
     />}
     {searchMode === 'answers' && !selected && !selectedRoute && !selectedHostRoute && !selectedHostRoadblock && !newCallConfirmOpen
-      && <CompactCallTracker placement="home" index={callStageIndex} onChange={setCallStageIndex} />}
+      && <CompactCallTracker placement="home" index={callStageIndex} onChange={setCallStageIndex} minimized={callTrackerMinimized} onMinimizedChange={setCallTrackerMinimized} />}
   </section>
 }
