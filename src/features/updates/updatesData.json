@@ -10,6 +10,19 @@
   },
   "updates": [
     {
+      "id": "weekly-pulse-admin-pilot-20261209",
+      "date": "2026-12-09",
+      "area": "Admin / Weekly Pulse",
+      "audience": "admin",
+      "title": "Weekly Pulse — Interactive Admin Pilot",
+      "changed": "Try five approved-reference questions: two process questions, one call scenario and two guide-search challenges. The preview includes optional confidence ratings, tab recovery, score breakdowns and links to real guides. It is practice-only and hidden from member navigation. Readiness Lab and its records remain unchanged during evaluation.",
+      "checks": [
+        "Open Weekly Pulse as creator administrator and complete the five-question practice.",
+        "Confirm tab recovery and real guide navigation.",
+        "Verify the route and announcement are not available to Member or Lead accounts."
+      ]
+    },
+    {
       "id": "private-feedback-messages-20261208",
       "date": "2026-12-08",
       "area": "Feedback / My Messages",
