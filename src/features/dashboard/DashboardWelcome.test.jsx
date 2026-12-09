@@ -9,6 +9,7 @@ it('shows the five newest member announcements and opens their full release note
   expect(screen.getByRole('heading', { name: 'Private Feedback Replies and File Attachments' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Easier Navigation — Sidebar and Workspace Tabs' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Cleaner Dashboard — Updates Banner and Direct Support Access' })).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Weekly Pulse — Interactive Admin Pilot' })).not.toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Temporary Unavailable Page — Admin Workspace Only' })).not.toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Search 2.0 — Easier Queries and Faster Source Discovery' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Search Across Ozzie — Guides, Videos, Documents, Training and Updates' })).toBeInTheDocument()
@@ -36,8 +37,9 @@ it('uses a compact announcement banner instead of duplicate quick access cards',
   expect(onOpenUpdates).toHaveBeenCalledTimes(1)
 })
 
-it('shows maintenance and admin feedback announcements only in the administrator banner', () => {
+it('shows the newest pilot and admin feedback announcements only in the administrator banner', () => {
   render(<DashboardWelcome isAdmin />)
-  expect(screen.getByRole('heading', { name: 'Temporary Unavailable Page — Admin Workspace Only' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Weekly Pulse — Interactive Admin Pilot' })).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Temporary Unavailable Page — Admin Workspace Only' })).not.toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Organized Admin Feedback Queue and Private Messaging' })).toBeInTheDocument()
 })

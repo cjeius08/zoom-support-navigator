@@ -22,7 +22,7 @@ it('keeps workspace metadata and update history complete and newest-first', () =
   // New releases can be prepended without invalidating historical entries.
   // Keep the newest announcements visible, while verifying the earlier
   // sequence and all previous records are still preserved.
-  const splitAdminIds = new Set(['admin-feedback-inbox-20261208','admin-saved-notes-owner-labels-20261106','admin-signin-diagnostics-20261020','admin-session-controls-20261020','admin-feedback-context-routing-20260923','admin-feedback-screen-context','admin-security-hardening-20260918'])
+  const splitAdminIds = new Set(['weekly-pulse-admin-pilot-20261209','admin-feedback-inbox-20261208','admin-saved-notes-owner-labels-20261106','admin-signin-diagnostics-20261020','admin-session-controls-20261020','admin-feedback-context-routing-20260923','admin-feedback-screen-context','admin-security-hardening-20260918'])
   const originalHistory = data.updates.filter(entry => !splitAdminIds.has(entry.id))
   const newReleases = [
     'private-feedback-messages-20261208',
@@ -311,4 +311,9 @@ it('classifies maintenance and split administrative notices as admin-only', () =
   }
   expect(updates.find(entry => entry.id === 'private-feedback-messages-20261208').changed).not.toMatch(/admin Feedback Queue/i)
   expect(updates.find(entry => entry.id === 'floating-call-notes-owner-labels-20261106').changed).not.toMatch(/Admin Saved Notes/)
+})
+
+it('keeps the Weekly Pulse preview administrative only', () => {
+  const data = JSON.parse(readFileSync(join(cwd(), 'src/features/updates/updatesData.json'), 'utf8'))
+  expect(data.updates.find(entry => entry.id === 'weekly-pulse-admin-pilot-20261209')).toMatchObject({ audience: 'admin' })
 })

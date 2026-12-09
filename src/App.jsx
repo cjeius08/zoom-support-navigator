@@ -15,6 +15,8 @@ import { SavedNotesPage } from './features/admin/SavedNotesPage'
 import { MySavedNotesPage } from './features/notes/MySavedNotesPage'
 import { TrainingResources } from './features/training/TrainingResources'
 import { FeedbackPage } from './features/feedback/FeedbackPage'
+import { WeeklyPulse } from './features/weeklyPulse/WeeklyPulse'
+import { clearPilot } from './features/weeklyPulse/pilotQuestions'
 import { NotificationsPage } from './features/notifications/NotificationsPage'
 import { useNotifications } from './features/notifications/useNotifications'
 import { UpdatesView } from './features/updates/UpdatesView'
@@ -230,6 +232,7 @@ export default function App() {
   }
 
   function navigate(nextView) {
+    if (nextView === 'weekly_pulse' && profile?.role !== 'creator_admin') return
     setFeedbackTarget(null)
     setCommandLaunch(null)
     const resetsTraining = nextView === 'training' && (trainingVideoId || trainingTarget)
@@ -678,6 +681,8 @@ export default function App() {
           ? <TrainingResources initialVideoId={trainingVideoId} initialTarget={trainingTarget} onReportContextChange={updateReportContext} trackEvent={trackEvent}/>
           : view === 'updates'
             ? <UpdatesView initialEntryId={updateTarget} isAdmin={profile.role === 'creator_admin'}/>
+            : view === 'weekly_pulse'
+              ? (profile.role === 'creator_admin' ? <WeeklyPulse userId={profile.id} onExplore={() => navigate('navigator')} onOpenGuide={section => { navigate('flex_hub'); setHubSection(section); setHubTab('processes'); setHubSearchItem(null) }}/> : <p>Page unavailable.</p>)
             : view === 'notifications'
               ? <NotificationsPage notifications={notifications} onOpen={openNotification}/>
             : view === 'feedback'
@@ -723,7 +728,7 @@ export default function App() {
         onAvatarChange={async avatarId=>{await updateOwnAvatar(avatarId);setProfile(current=>({...current,avatar_id:avatarId}))}}
         onMeetOzzie={replayOzzieIntro}
         canMeetOzzie
-        onLogout={async()=>{setFeedbackTarget(null);clearCallRecovery();await signOut();setProfile(null);setNavigationHistory([]);setOzzieIntroOpen(false);setOzzieIntroReplay(false)}}
+        onLogout={async()=>{clearPilot(profile.id);setFeedbackTarget(null);clearCallRecovery();await signOut();setProfile(null);setNavigationHistory([]);setOzzieIntroOpen(false);setOzzieIntroReplay(false)}}
       >{content}</AppShell>
       <OzzieWelcome
         open={ozzieIntroOpen}
