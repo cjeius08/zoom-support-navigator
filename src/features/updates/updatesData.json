@@ -10,6 +10,19 @@
   },
   "updates": [
     {
+      "id": "workspace-readability-usability-20261210",
+      "date": "2026-12-10",
+      "area": "Workspace / Accessibility",
+      "audience": "all",
+      "title": "Workspace Readability and Usability Improvements",
+      "changed": "The workspace now has clearer keyboard focus and a skip-to-content link, extra bottom spacing for floating controls, readable pilot and notification labels, better wrapping and responsive controls, more room for report details and inbox conversations on compact desktop screens, and keyboard-scrollable usage report tables. Existing Day/Night themes, approved procedures, member permissions, branding and saved data remain unchanged.",
+      "checks": [
+        "Check main navigation and guides on desktop, narrow windows and mobile in Day and Night Mode.",
+        "Test keyboard focus, inbox list/detail navigation and report scrolling.",
+        "Confirm floating tools remain reachable and do not cover final page actions."
+      ]
+    },
+    {
       "id": "agent-experience-lab-admin-20261210",
       "date": "2026-12-10",
       "area": "Admin / Agent Experience Lab",
