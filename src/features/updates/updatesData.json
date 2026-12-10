@@ -10,6 +10,19 @@
   },
   "updates": [
     {
+      "id": "admin-invite-code-readability-20261211",
+      "date": "2026-12-11",
+      "area": "Admin / Team Management",
+      "audience": "admin",
+      "title": "Clearer Team Member Invite Codes",
+      "changed": "Generated invite codes now use high-contrast, selectable text in Day and Night Mode, with copy feedback and readable errors inside the invite dialog. The generated code stays visible if automatic copy fails, and duplicate generation is disabled until the dialog is closed. Existing account and invite permissions remain unchanged.",
+      "checks": [
+        "Generate an invite using an authorized test account.",
+        "Verify readable text and copy behavior in both themes.",
+        "Close the dialog and confirm the one-time code is cleared."
+      ]
+    },
+    {
       "id": "lead-workspace-team-updates-20261211",
       "date": "2026-12-11",
       "area": "Lead Workspace / Team Updates",
