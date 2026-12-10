@@ -395,6 +395,12 @@ export default function App() {
   function openFeedbackTarget(item) {
     rememberCurrentPage()
     const safeRoutes = new Set(['navigator', 'favorites', 'process_documents', 'flex_hub', 'training', 'updates', 'notifications', 'feedback', 'admin', 'avatar_library', 'team', 'usage', 'saved_notes', 'my_saved_notes', 'feedback_queue'])
+    if (item?.route_id === 'process_documents' && item.process_id) {
+      setSourceDocumentTarget(item.process_id)
+      setReportContext(EMPTY_REPORT_CONTEXT)
+      setView('process_documents')
+      return
+    }
     if (item?.active_common_issue) {
       setNavigatorProcessId(null)
       setNavigatorCommonIssueId(item.active_common_issue)
