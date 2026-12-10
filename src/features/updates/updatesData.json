@@ -10,6 +10,19 @@
   },
   "updates": [
     {
+      "id": "agent-experience-lab-admin-20261210",
+      "date": "2026-12-10",
+      "area": "Admin / Agent Experience Lab",
+      "audience": "admin",
+      "title": "Agent Experience Lab — Admin Workflow Pilot",
+      "changed": "Test source-based call assistance, personal account shortcuts, privacy-conscious pilot search insights, existing aggregate agent guide activity, interactive practice calls, update acknowledgment rehearsal and productivity helpers. No member rollout, team acknowledgment collection, or new database writes. Weekly Pulse and Readiness Lab are unchanged.",
+      "checks": [
+        "Test both caller roles and unknown symptoms.",
+        "Check real source links, own account counts and practice scenarios.",
+        "Confirm pilot navigation, search and announcement remain administrator-only."
+      ]
+    },
+    {
       "id": "weekly-pulse-admin-pilot-20261209",
       "date": "2026-12-09",
       "area": "Admin / Weekly Pulse",
