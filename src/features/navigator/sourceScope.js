@@ -46,7 +46,7 @@ export function tier1Source(process){
   const stop=text.search(/\n(?:When to Stop and Refer for Additional Assistance|Quick Guide \/ Remember the Process|6\. Quick Guide \/ Remember the Process|Easy Troubleshooting Flow for Training)\b/i)
   if(stop>=0)text=text.slice(0,stop)
  }
- return {...process,text,scopeNotice:process.sourceDisclosure||boundary}
+ return {...process,text,visualReferences:sections.length || process.sourceDisclosure ? [] : process.visualReferences,scopeNotice:boundary}
 }
 export const TIER1_REFERRAL_SOURCE='Zoom Basic Support Boundaries, Decision Path & Referral Process (current supplied PDF, pp. 7–11)'
 export const TIER1_SCOPE_NOTICE=boundary
