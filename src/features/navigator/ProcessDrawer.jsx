@@ -48,6 +48,7 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
   const [selectedRoute, setSelectedRoute] = useState("");
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [outcome, setOutcome] = useState("active");
+  const [stepResults, setStepResults] = useState({});
   const [troubleshootingHistory, setTroubleshootingHistory] = useState([]);
   const [documentationPreviewOpen, setDocumentationPreviewOpen] = useState(false);
   const [documentationAdded, setDocumentationAdded] = useState(false);
@@ -126,8 +127,9 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
       steps: activeSteps,
       currentStepIndex,
       outcome,
+      stepResults,
     }),
-    [process, sourceRoute, sourceDevice, activeSteps, currentStepIndex, outcome],
+    [process, sourceRoute, sourceDevice, activeSteps, currentStepIndex, outcome, stepResults],
   );
   const noApprovedDevicePath = Boolean(scopedProcess.scopeGap || !activeSteps.length || (selectedPlatform && guide.availablePlatforms.length && !guide.availablePlatforms.includes(selectedPlatform)));
   const quickFlow = guide.quickGuide.find((line) => line.includes("→")) || guide.quickGuide[0] || "";
@@ -141,6 +143,7 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
     setSelectedPlatform(defaultPlatform);
     setSelectedRoute("");
     setCurrentStepIndex(0);
+    setStepResults({});
     setOutcome("active");
     setDocumentationPreviewOpen(false);
     setDocumentationAdded(false);
@@ -189,6 +192,7 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
 
   function resetProgress() {
     setCurrentStepIndex(0);
+    setStepResults({});
     setOutcome("active");
     setDocumentationPreviewOpen(false);
     setDocumentationAdded(false);
@@ -201,6 +205,7 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
       {
         selectedRoute,
         currentStepIndex,
+        stepResults,
         outcome,
         documentationPreviewOpen,
         documentationAdded,
@@ -214,6 +219,7 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
     setTroubleshootingHistory((current) => current.slice(0, -1));
     setSelectedRoute(previous.selectedRoute);
     setCurrentStepIndex(previous.currentStepIndex);
+    setStepResults(previous.stepResults || {});
     setOutcome(previous.outcome);
     setDocumentationPreviewOpen(previous.documentationPreviewOpen);
     setDocumentationAdded(previous.documentationAdded);
@@ -245,6 +251,7 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
     rememberTroubleshootingState();
     setSelectedRoute(routeId);
     setCurrentStepIndex(0);
+    setStepResults({});
     setOutcome("active");
     setDocumentationPreviewOpen(false);
     setDocumentationAdded(false);
@@ -279,8 +286,9 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
     });
   }
 
-  function markNotResolved() {
+  function markNotResolved(result = "not-resolved") {
     rememberTroubleshootingState();
+    setStepResults(current => ({ ...current, [currentStepIndex]: result }));
     if (currentStepIndex < activeSteps.length - 1) {
       setCurrentStepIndex((index) => index + 1);
       return;
@@ -598,12 +606,14 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
                         </button>
                       ))}
 
+                      <p className="guide-device-hint">Choose the result of this action. Completing a step does not mean the caller’s original issue is resolved.</p>
                       <div className="guide-resolution-actions" aria-label="Step result">
                         <button type="button" className="guide-resolved" onClick={markResolved}>✓ Resolved / Done</button>
-                        <button type="button" className="guide-not-resolved" onClick={markNotResolved}>
+                        <button type="button" className="guide-not-resolved" onClick={() => markNotResolved()}>
                           {currentStepIndex < activeSteps.length - 1 ? "Not resolved → Next step" : "Not resolved → Next options"}
                         </button>
-                        <button type="button" onClick={stopAtBoundary}>Stop at support boundary</button>
+                        {currentStepIndex < activeSteps.length - 1 && <button type="button" onClick={() => markNotResolved("completed")}>Step completed → Continue</button>}
+                        <button type="button" onClick={stopAtBoundary}>Cannot continue / Stop at support boundary</button>
                       </div>
 
                     </article>
@@ -634,6 +644,7 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
                         <h3>Check whether a documented next path or referral condition actually applies.</h3>
                         <p>Ozzie will not guess a fix. Continue only with another documented route or the approved referral boundary.</p>
                         <p>Other paths in this document describe separate goals, not automatic next troubleshooting steps.</p>
+                        <button type="button" onClick={() => selectTab("full")}>Review original process</button>
 
                         {outcome !== "stopped" && approvedEndPaths.length > 0 ? (
                           <section className="guide-endpath-group" aria-label="Next approved symptom routes">
