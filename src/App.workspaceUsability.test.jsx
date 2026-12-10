@@ -18,10 +18,11 @@ vi.mock('./lib/supabaseClient', () => {
     for(const method of ['insert','update','upsert','delete']) query[method]=()=>query
     return query
   }
-  return {supabaseConfigured:true,supabase:{from,auth:{getSession:async()=>({data:{session:{user:{id:fixture.id}}},error:null}),getUser:async()=>({data:{user:{id:fixture.id}},error:null}),signOut:async()=>({error:null})},rpc:async()=>({data:{},error:null})}}
+  return {supabaseConfigured:true,supabase:{from,auth:{getSession:async()=>({data:{session:{user:{id:fixture.id}}},error:null}),getUser:async()=>({data:{user:{id:fixture.id}},error:null}),signOut:async()=>({error:null})},rpc:async(name)=>({data:name==='zoom_team_snapshot'?{members:[],usage:[],notes:[],feedback:[]}: {},error:null})}}
 })
 
 const common = [
+  ['Open Team Updates','team_updates'],
   ['Open personal saved notes','my_saved_notes'],
   ['Open notifications','notifications'],
   ['Open Flex Hub workspace','flex_hub'],
@@ -33,6 +34,7 @@ const common = [
   ['Dashboard','navigator'],
 ]
 const admin = [
+  ['Open Lead Workspace','lead_workspace'],
   ['Weekly Pulse admin pilot','weekly_pulse'],
   ['Agent Experience Lab','agent_pilot'],
   ['Admin Home','admin'],
