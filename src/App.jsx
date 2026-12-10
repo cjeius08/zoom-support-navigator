@@ -301,7 +301,7 @@ export default function App() {
       return
     }
     if (item.kind === 'page') {
-      if (!findCommandPage(item.id, profile?.role === 'creator_admin')) return
+      if (!findCommandPage(item.id, profile?.role === 'creator_admin', canOverseeTeam(profile))) return
       setHubSection(item.section || null)
       navigate(item.id)
       return
