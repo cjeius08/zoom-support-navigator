@@ -5,12 +5,12 @@ const common=[['Open Team Updates','team_updates'],['Open personal saved notes',
 const admin=[['Open Lead Workspace','lead_workspace'],['Weekly Pulse admin pilot','weekly_pulse'],['Agent Experience Lab','agent_pilot'],['Admin Home','admin'],['Team Management','team'],['Avatar Library','avatar_library'],['Saved Notes','saved_notes'],['Usage Analytics','usage'],['Feedback Queue','feedback_queue']]
 const sizes=[{width:1440,height:900},{width:1084,height:440},{width:800,height:450},{width:390,height:844}]
 const origin='http://127.0.0.1:4179'
-async function contrast(locator){
- return locator.evaluate(el=>{
+async function contrast(locator,foregroundSelector=null){
+ return locator.evaluate((el,selector)=>{
   const css=getComputedStyle(el),nums=s=>s.match(/[\d.]+/g).slice(0,3).map(Number)
   const lum=s=>nums(s).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0)
-  const a=lum(css.color),b=lum(css.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)
- })
+  const a=lum(selector?getComputedStyle(el.querySelector(selector)).color:css.color),b=lum(css.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)
+ },foregroundSelector)
 }
 try{
  for(const theme of ['day','night'])for(const viewport of sizes){
@@ -32,6 +32,8 @@ try{
    assert((await main.innerText()).length>10,theme+' '+id+' empty page')
    const bounds=await main.evaluate(el=>({left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right,width:innerWidth}))
    assert(bounds.left>=-2&&bounds.right<=bounds.width+2,JSON.stringify({theme,viewport,id,bounds}))
+   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)
+   assert(overflow<=2,JSON.stringify({theme,viewport,id,horizontalOverflow:overflow}))
    if(id==='updates')assert(await contrast(page.locator('.update-audience-badge').first())>=7,'Admin badge contrast below 7:1')
   }
   await page.goto(origin+'/tests/viewport/drawers.html?theme='+theme)
@@ -44,10 +46,11 @@ try{
    assert(await title.isVisible(),'Missing drawer title '+type)
    const box=await title.boundingBox()
    assert(box.y>=-1&&box.y+box.height<=viewport.height+1,'Title clipped: '+JSON.stringify({theme,viewport,type,box}))
+   assert(await title.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return hit===el||el.contains(hit)}),'Drawer title covered by another layer')
    const tracker=drawer.locator('.compact-call-tracker')
    await tracker.getByRole('button',{name:'View script'}).click()
    assert(await tracker.locator('.compact-call-tracker-current strong').isVisible(),'Missing stage label')
-   assert(await contrast(tracker)>=7,'Tracker surface contrast')
+   assert(await contrast(tracker,'.compact-call-tracker-current strong')>=7,'Tracker surface contrast')
    await tracker.getByRole('button',{name:'Minimize Live Call Flow'}).click()
    await tracker.getByRole('button',{name:'Restore Live Call Flow'}).click()
    await tracker.getByRole('button',{name:'Next Call Stage in guide'}).click()
