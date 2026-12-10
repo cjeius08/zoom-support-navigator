@@ -411,6 +411,7 @@ export function AppShell({ profile, children, onLogout, onAvatarChange, onPasswo
 
     {commandOpen && <CommandCenter
       isAdmin={isAdmin}
+      isLead={canLead}
       initialRole={commandRole}
       onClose={onCommandClose}
       onSelect={onCommandSelect}
