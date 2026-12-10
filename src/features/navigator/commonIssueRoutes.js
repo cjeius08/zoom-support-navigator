@@ -215,7 +215,7 @@ export const COMMON_ISSUE_ROUTES = [
       },
     ],
     success: 'Zoom detects microphone input and the other participants can hear the caller.',
-    unresolved: 'If the device or operating system itself does not recognize the microphone after basic connection checks, stop Zoom-only troubleshooting and refer to the appropriate IT/device support contact. If Zoom detects the microphone but the issue remains, continue the approved microphone troubleshooting process.',
+    unresolved: 'If the device or operating system itself does not recognize the microphone after basic connection checks, stop Zoom-only troubleshooting and refer to the device manufacturer or appropriate hardware support. If Zoom detects the microphone but the issue remains, continue the approved microphone troubleshooting process.',
     script: '“Let’s check the microphone side first. We’ll confirm you’re unmuted, then make sure Zoom is listening to the correct microphone.”',
     processIds: [
       'troubleshooting-speaker-or-microphone-issues-in-the-zoom-desktop-app',
@@ -296,7 +296,7 @@ export const COMMON_ISSUE_ROUTES = [
       },
     ],
     success: 'The camera preview or meeting video appears from the intended camera.',
-    unresolved: 'If the device itself does not recognize the camera, refer to IT/device support. If Zoom can access the camera but the issue remains, continue the approved camera troubleshooting process; reinstall is a later recovery step, not the first check.',
+    unresolved: 'If the device itself still does not recognize the camera after approved basic checks, refer to the device manufacturer or appropriate hardware support. If Zoom can access the camera but the issue remains, continue the approved camera troubleshooting process; reinstall is a later recovery step, not the first check.',
     script: '“First let’s see whether your video is just turned off or whether Zoom is having trouble with the camera itself.”',
     processIds: [
       'zoom-camera-troubleshooting-during-a-meeting',
@@ -443,7 +443,7 @@ export const COMMON_ISSUE_ROUTES = [
       },
     ],
     success: 'The caller starts the intended share, or the remaining blocker is clearly identified as a host/device/browser permission boundary.',
-    unresolved: 'If a managed device, browser policy, or operating-system permission blocks sharing, refer to the caller’s IT/device support. If participant sharing is disabled, the host/organizer owns the next action.',
+    unresolved: 'If a managed device, browser policy, or operating-system permission blocks sharing, refer to the device manufacturer or, for a managed device, its administrator. If participant sharing is disabled, the host/organizer owns the next action.',
     script: '“Let’s first find the Share control and confirm whether this is a hidden control or a meeting permission. We won’t change or bypass anything controlled by the host.”',
     processIds: [
       'sharing-your-screen-desktop-or-content-in-zoom',
@@ -838,7 +838,7 @@ export const COMMON_ISSUE_ROUTES = [
       },
     ],
     success: 'Zoom uses the Bluetooth headset for the intended speaker and microphone path.',
-    unresolved: 'If the headset cannot stay connected, requires managed driver/device changes, or still fails outside Zoom, refer to device or IT support. Use reinstall only when the approved process specifically calls for it.',
+    unresolved: 'If the headset cannot stay connected, requires managed driver/device changes, or still fails outside Zoom, refer to the manufacturer or appropriate hardware support, or the managed device’s administrator where applicable. Use reinstall only when the approved process specifically calls for it.',
     script: '“Let’s confirm the headset is connected to this device first, then we’ll make sure Zoom is using it for both the speaker and microphone.”',
     processIds: [
       'using-bluetooth-headphones-with-zoom-on-android-ios',
@@ -905,7 +905,7 @@ export const COMMON_ISSUE_ROUTES = [
       },
     ],
     success: 'The active meeting or webinar continues on the second signed-in device and the original device disconnects.',
-    unresolved: 'If Switch is unavailable because the account setting is disabled or managed, refer to the account owner/admin. For Zoom Room transfer or pairing, open the full approved Process Guide rather than improvising.',
+    unresolved: 'If Switch is unavailable because a locked account-level setting must be changed, do not change it; follow the approved Alaga escalation path for arbitrator account access. For Zoom Room transfer or pairing, open the full approved Process Guide rather than improvising.',
     script: '“We’ll first make sure both devices are signed in to the same Zoom account. If transfer is available, the second device should show Switch for the meeting that’s already in progress.”',
     processIds: [
       'transferring-meetings-and-webinars-between-devices',
@@ -1254,7 +1254,7 @@ export const COMMON_ISSUE_ROUTES = [
       },
     ],
     success: 'Zoom uses the saved input channels from the selected multi-channel audio interface.',
-    unresolved: 'If the channel option does not appear, confirm the Zoom version and that the operating system and Zoom detect at least three channels. Hardware, driver, routing, or managed-device issues belong to device/IT support.',
+    unresolved: 'If the channel option does not appear, confirm the Zoom version and that the operating system and Zoom detect at least three channels. Hardware or advanced driver issues require appropriate manufacturer/device support; managed-device restrictions require its administrator.',
     script: '“This option only appears when Zoom detects at least three input channels from the selected audio interface. We’ll confirm the device first, choose the channels, then save before testing.”',
     processIds: [
       'enabling-and-managing-multiple-audio-input-channels-in-zoom',
@@ -1315,7 +1315,7 @@ export const COMMON_ISSUE_ROUTES = [
       },
     ],
     success: 'The caller can see the participants Zoom reports as already joined before entering the eligible scheduled meeting.',
-    unresolved: 'If all stated requirements are met but participant information remains unavailable, follow the organization’s Zoom Calendar/escalation path. Do not change account or calendar integration settings outside the caller’s authorization.',
+    unresolved: 'If all stated requirements are met but participant information remains unavailable, stop at the approved boundary. If a locked Zoom account setting or administrative access is required, follow the approved Alaga escalation path for arbitrator account access. Do not change account or calendar integration settings.',
     script: '“Before we assume nobody is there, let’s confirm whether your Zoom plan and Zoom Calendar setup support the pre-join participant view.”',
     processIds: [
       'viewing-participants-already-in-a-meeting-before-joining',
