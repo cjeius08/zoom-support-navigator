@@ -125,3 +125,30 @@ it('keeps the global Report an issue launcher below the compact call tracker on 
   // The sticky in-drawer tracker must not inherit the floating dock offset.
   expect(trackerCss).toMatch(/\.compact-call-tracker--drawer\s*\{[^}]*position:\s*sticky/)
 })
+
+it('freezes the exact active guide location and never copies caller input', async () => {
+  const user = userEvent.setup()
+  const onSubmit = vi.fn().mockResolvedValue(undefined)
+  const { rerender } = render(<>
+    <aside className="process-drawer" data-feedback-tab="Call Guide" data-feedback-section="Audio test › Windows › Step 2: Test microphone" data-feedback-device="Windows">
+      <input defaultValue="PRIVATE caller input" />
+    </aside>
+    <GlobalFeedbackButton currentView="navigator" reportContext={{ current_section: 'Process Guide drawer', process_id: 'audio-test', active_device: 'Mac' }} onSubmit={onSubmit} />
+  </>)
+  await user.click(screen.getByRole('button', { name: 'Report an issue' }))
+  const dialog = screen.getByRole('dialog', { name: 'Report an issue' })
+  expect(within(dialog).getByText('Audio test › Windows › Step 2: Test microphone')).toBeInTheDocument()
+  rerender(<>
+    <aside className="process-drawer" data-feedback-tab="Source Pages" data-feedback-section="Different source" data-feedback-device="" />
+    <GlobalFeedbackButton currentView="navigator" reportContext={{ process_id: 'other' }} onSubmit={onSubmit} />
+  </>)
+  await user.type(within(dialog).getByLabelText('What did you notice?'), 'The microphone step is unclear.')
+  await user.click(within(dialog).getByRole('button', { name: 'Send feedback' }))
+  expect(onSubmit.mock.calls[0][0]).toMatchObject({ process_id: 'audio-test', selected_tab: 'Call Guide', current_section: 'Audio test › Windows › Step 2: Test microphone', active_device: 'Windows' })
+  expect(JSON.stringify(onSubmit.mock.calls[0][0])).not.toContain('PRIVATE caller input')
+})
+
+it('does not reuse a navigator drawer when reporting another page', () => {
+  render(<aside className="process-drawer" data-feedback-section="Old guide" data-feedback-tab="Call Guide" />)
+  expect(buildGlobalFeedbackContext('process_documents', { current_section: 'Original source' })).toMatchObject({ page_label: 'Process Documents', current_section: 'Original source', selected_tab: null })
+})
