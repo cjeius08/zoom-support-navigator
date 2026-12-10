@@ -144,9 +144,18 @@ export function HostSupportDrawer({
     onOpenGuidedRoute?.(id)
   }
 
+  function requireReview() {
+    setActiveRoadblock(null)
+    setPhase('review')
+    setDocumentationAdded(false)
+  }
+
   function followBranch(branch, { fromGate = false } = {}) {
+    if (branch?.next === 'needs-review') { requireReview(); return }
+    if (!branch && !fromGate) { requireReview(); return }
     if (branch?.roadblockId) {
-      openRoadblock(branch.roadblockId)
+      if (roadblockById(branch.roadblockId)) openRoadblock(branch.roadblockId)
+      else requireReview()
       return
     }
 
@@ -162,12 +171,16 @@ export function HostSupportDrawer({
     }
 
     if (branch?.next) {
+      const gate = activeRoute?.confirmBeforeProceeding?.findIndex(item => item.id === branch.next) ?? -1
+      if (gate >= 0) { setGateIndex(gate); setPhase('confirm'); return }
       const index = nextStepIndex(activeRoute, branch.next)
       if (index >= 0) {
         setStepIndex(index)
         setPhase('steps')
         return
       }
+      requireReview()
+      return
     }
 
     if (fromGate && gateIndex < (activeRoute?.confirmBeforeProceeding?.length || 0) - 1) {
@@ -186,14 +199,14 @@ export function HostSupportDrawer({
       return
     }
 
-    setPhase('roadblock')
-    setActiveRoadblock(roadblockById('roadblock-zoom-product'))
+    requireReview()
   }
 
   function chooseGate(value, branch = null) {
     rememberCurrentState()
     recordAnswer(currentGate?.prompt || 'Confirmation', value)
-    followBranch(branch, { fromGate: true })
+    if (!branch && !currentGate?.captureAs) requireReview()
+    else followBranch(branch, { fromGate: true })
   }
 
   function chooseOption(option) {
@@ -213,6 +226,7 @@ export function HostSupportDrawer({
   }
 
   function confirmStep(result) {
+    if (currentStep?.platformInstructions && !platformInstruction) return
     rememberCurrentState()
     const instruction = platformInstruction || currentStep?.instruction || ''
     setAttemptedSteps(current => [
@@ -238,9 +252,7 @@ export function HostSupportDrawer({
     })
   }
 
-  const activeSuggestedScript = phase === 'resolved'
-    ? activeRoute?.scripts?.resolved
-    : activeRoute?.scripts?.opening
+  const activeSuggestedScript = ['confirm', 'steps'].includes(phase) ? activeRoute?.scripts?.opening : null
 
   async function copySuggestedScript() {
     if (!activeSuggestedScript) return
@@ -268,15 +280,15 @@ export function HostSupportDrawer({
       ? `Confirmed before proceeding:\n${answers.map(item => `- ${item.label}: ${item.value}`).join('\n')}`
       : ''
     const attempted = attemptedSteps.length
-      ? `Troubleshooting performed:\n${attemptedSteps.map((item, index) => `${index + 1}. ${item.instruction} — ${item.result === 'yes' ? 'Confirmed/working' : 'Not resolved'}`).join('\n')}`
+      ? `Troubleshooting performed:\n${attemptedSteps.map((item, index) => `${index + 1}. ${item.instruction} — ${item.result === 'yes' ? `Yes — ${item.confirmation}` : `No — ${item.confirmation}`}`).join('\n')}`
       : ''
-    const stepsResult = [answered, attempted, block?.documentationSummary || ''].filter(Boolean).join('\n\n')
+    const stepsResult = [answered, attempted].filter(Boolean).join('\n\n') || 'No troubleshooting actions recorded in this guide.'
     const resolutionNextSteps = kind === 'resolved'
-      ? activeRoute?.documentation?.resolved || 'Resolved within approved Tier 1 Zoom support.'
+      ? 'Caller confirmed the requested result. See the recorded confirmations and troubleshooting actions.'
       : [
           block?.nextAction ? `Next action: ${block.nextAction}` : '',
-          block?.script ? `Suggested wording: ${block.script}` : '',
-        ].filter(Boolean).join('\n\n')
+          block?.script ? `Suggested wording (not confirmed as delivered): ${block.script}` : '',
+        ].filter(Boolean).join('\n\n') || 'Issue remains unresolved; no referral condition has been confirmed. Review the approved process before choosing a next action.'
 
     onAddToDocumentation({
       id: `host-${activeRoute?.id || block?.id || 'support'}-${Date.now()}`,
@@ -396,12 +408,12 @@ export function HostSupportDrawer({
           <p className="eyebrow">Approved troubleshooting</p>
           <h3>Step {stepIndex + 1}</h3>
 
-          {currentStep.platformInstructions && !device && <div className="host-device-required">
-            <strong>Select the arbitrator’s device first.</strong>
+          {currentStep.platformInstructions && !platformInstruction && <div className="host-device-required">
+            <strong>Select a device with a documented instruction.</strong>
             <p>Ozzie will show only the instruction for that platform.</p>
           </div>}
 
-          {(!currentStep.platformInstructions || device) && <>
+          {(!currentStep.platformInstructions || platformInstruction) && <>
             <p className="host-step-instruction">{platformInstruction || currentStep.instruction}</p>
             <div className="host-step-confirm">
               <span>Confirm with the arbitrator</span>
@@ -419,9 +431,21 @@ export function HostSupportDrawer({
           <div>
             <p className="eyebrow">Resolved within Tier 1</p>
             <h3>Stop troubleshooting here.</h3>
-            <p>{activeRoute?.documentation?.resolved || 'The approved Host path resolved the issue.'}</p>
+            <p>Caller confirmed the requested result.</p>
             <button type="button" onClick={() => addToDocumentation('resolved')}>{documentationAdded ? 'Added to Call Documentation ✓' : 'Add to Call Documentation'}</button>
           </div>
+        </section>}
+
+        {phase === 'review' && <section className="host-roadblock-card" role="status">
+          <p className="eyebrow">Unresolved — verify the boundary</p>
+          <h3>No referral condition has been confirmed.</h3>
+          <p>Use the current Zoom Basic Support Boundaries, Decision Path &amp; Referral Process (pp. 7–11). Do not assume an account, permission, hardware or Zoom product issue. Select a roadblock only when the actual findings meet its documented condition.</p>
+          {HOST_ROADBLOCKS.map(block => <details key={block.id}>
+            <summary>{block.title}</summary>
+            <p>{block.trigger}</p><p>{block.agentBoundary}</p>
+            <button type="button" onClick={() => { rememberCurrentState(); openRoadblock(block.id) }}>Confirmed condition — open referral</button>
+          </details>)}
+          <button type="button" onClick={() => addToDocumentation('review')}>{documentationAdded ? 'Added to Call Documentation ✓' : 'Document unresolved issue'}</button>
         </section>}
 
         {phase === 'roadblock' && activeRoadblock && <section className="host-roadblock-card" role="status">
