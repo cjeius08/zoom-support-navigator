@@ -44,6 +44,7 @@ export function GlobalFeedbackButton({ currentView, reportContext, onSubmit }) {
         >
           <div className="global-feedback-context-preview" aria-label="Captured page context">
             <span><small>Page</small><strong>{capturedContext?.page_label}</strong></span>
+            {capturedContext?.current_section && <span style={{ gridColumn: '1 / -1', overflowWrap: 'anywhere' }}><small>Exact location / path</small><strong>{capturedContext.current_section}</strong></span>}
             {capturedContext?.selected_tab && <span><small>Selected tab</small><strong>{capturedContext.selected_tab}</strong></span>}
             {capturedContext?.active_common_issue && <span><small>Common issue</small><strong>{capturedContext.active_common_issue}</strong></span>}
             {capturedContext?.active_device && <span><small>Device</small><strong>{capturedContext.active_device}</strong></span>}
