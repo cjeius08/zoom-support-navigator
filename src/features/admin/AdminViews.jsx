@@ -447,6 +447,9 @@ export function TeamManagement({ avatars = [] }) {
   const [selected, setSelected] = useState(null);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteCode, setInviteCode] = useState("");
+  const [inviteError, setInviteError] = useState("");
+  const [inviteCopyStatus, setInviteCopyStatus] = useState("");
+  const inviteCodeRef = useRef(null);
   const [inviteInitials, setInviteInitials] = useState("");
   const [inviteRole, setInviteRole] = useState("member");
   const [inviteSaving, setInviteSaving] = useState(false);
@@ -454,7 +457,31 @@ export function TeamManagement({ avatars = [] }) {
   const inviteLockRef = useRef(false);
   const actionLockRef = useRef(false);
   const inviteDialogRef = useRef(null);
-  useDialogFocus(inviteDialogRef, inviteOpen, () => setInviteOpen(false));
+  function closeInvite() {
+    if (inviteLockRef.current) return;
+    setInviteOpen(false);
+    setInviteCode("");
+    setInviteError("");
+    setInviteCopyStatus("");
+  }
+  useDialogFocus(inviteDialogRef, inviteOpen, closeInvite);
+  useEffect(() => {
+    if (inviteCode && inviteOpen) {
+      inviteCodeRef.current?.focus({ preventScroll: true });
+      inviteCodeRef.current?.scrollIntoView?.({ block: "nearest" });
+    }
+  }, [inviteCode, inviteOpen]);
+  async function copyInviteCode() {
+    if (!inviteCode) return;
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(inviteCode);
+      setInviteCopyStatus("Invite code copied.");
+    } catch {
+      setInviteCopyStatus("Automatic copy unavailable. Select the code and copy it manually.");
+      inviteCodeRef.current?.focus();
+    }
+  }
   const refresh = async () => {
     setLoading(true);
     try {
@@ -487,9 +514,11 @@ export function TeamManagement({ avatars = [] }) {
   };
   const generateInvite = async (event) => {
     event.preventDefault();
-    if (inviteLockRef.current) return;
+    if (inviteLockRef.current || inviteCode) return;
     inviteLockRef.current = true;
     setInviteSaving(true);
+    setInviteError("");
+    setInviteCopyStatus("");
     const form = new FormData(event.currentTarget);
     const initials = String(form.get("initials") || "")
       .trim()
@@ -501,10 +530,13 @@ export function TeamManagement({ avatars = [] }) {
         initials,
         workspace_role: workspaceRole,
       });
+      if (typeof data?.invite_code !== "string" || !data.invite_code.trim()) {
+        throw new Error("No invite code was returned. Check the pending invite before regenerating.");
+      }
       setInviteCode(data.invite_code);
       await refresh();
     } catch (actionError) {
-      setError(actionError.message);
+      setInviteError(actionError.message || "Unable to generate an invite code.");
     } finally {
       inviteLockRef.current = false;
       setInviteSaving(false);
@@ -525,6 +557,8 @@ export function TeamManagement({ avatars = [] }) {
           onClick={() => {
             setInviteOpen(true);
             setInviteCode("");
+            setInviteError("");
+            setInviteCopyStatus("");
             setInviteInitials("");
             setInviteRole("member");
           }}
@@ -569,6 +603,8 @@ export function TeamManagement({ avatars = [] }) {
                     if (person.pending) {
                       setInviteOpen(true);
                       setInviteCode("");
+                      setInviteError("");
+                      setInviteCopyStatus("");
                       setInviteInitials(person.initials);
                       setInviteRole(person.workspace_role === "lead" ? "lead" : "member");
                     } else setSelected(person);
@@ -586,19 +622,20 @@ export function TeamManagement({ avatars = [] }) {
           className="modal-backdrop"
           role="presentation"
           onMouseDown={(event) =>
-            event.target === event.currentTarget && setInviteOpen(false)
+            event.target === event.currentTarget && !inviteCode && closeInvite()
           }
         >
           <form
             ref={inviteDialogRef}
             tabIndex={-1}
-            className="profile-panel admin-dialog"
+            className="profile-panel admin-dialog team-invite-dialog"
             onSubmit={generateInvite}
             role="dialog"
             aria-modal="true"
             aria-labelledby="invite-title"
           >
             <h2 id="invite-title">Generate Invite</h2>
+            <fieldset className="invite-fields" disabled={inviteSaving || Boolean(inviteCode)}>
             <label>
               Initials
               <input
@@ -627,27 +664,28 @@ export function TeamManagement({ avatars = [] }) {
                 <option value="lead">Lead</option>
               </select>
             </label>
-            <p>
-              Generating a new code revokes a prior unused invite for these
-              initials. Member and Lead have the same permissions for now.
+            </fieldset>
+            <p className="invite-help">
+              Generating a new code revokes a prior unused invite for these initials.
+              Select the correct workspace role before generating.
             </p>
+            {inviteError && <p className="invite-error" role="alert">{inviteError}</p>}
             {inviteCode && (
-              <div className="one-time-code">
-                <strong>Invite code — shown once</strong>
-                <code>{inviteCode}</code>
-                <button
-                  type="button"
-                  onClick={() => navigator.clipboard?.writeText(inviteCode)}
-                >
+              <div className="one-time-code invite-code-result" aria-labelledby="invite-code-label">
+                <strong id="invite-code-label">Invite code — shown once</strong>
+                <code ref={inviteCodeRef} tabIndex={0} aria-label="Generated invite code">{inviteCode}</code>
+                <p>Copy or select this code before closing. Share it privately with the intended team member.</p>
+                <button className="invite-copy-button" type="button" onClick={copyInviteCode}>
                   Copy Invite Code
                 </button>
+                <p className="invite-copy-status" role="status">{inviteCopyStatus}</p>
               </div>
             )}
             <div className="dialog-actions">
-              <button type="button" onClick={() => setInviteOpen(false)}>
+              <button type="button" disabled={inviteSaving} onClick={closeInvite}>
                 Close
               </button>
-              <button className="primary-action" disabled={inviteSaving}>{inviteSaving ? "Generating…" : "Generate Invite"}</button>
+              {!inviteCode && <button className="primary-action" disabled={inviteSaving}>{inviteSaving ? "Generating…" : "Generate Invite"}</button>}
             </div>
           </form>
         </div>
