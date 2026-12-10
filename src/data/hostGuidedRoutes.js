@@ -40,7 +40,7 @@ export const HOST_GUIDED_ROUTES = [
         id: 'scheduled-meeting-visible',
         prompt: 'After signing in, can the arbitrator see the scheduled hearing in Home, Meetings, or Calendar?',
         yes: { next: 'start-scheduled-hearing' },
-        no: { next: 'roadblock', roadblockId: 'roadblock-account-permission' },
+        no: { next: 'needs-review' },
       },
     ],
     steps: [
@@ -48,7 +48,7 @@ export const HOST_GUIDED_ROUTES = [
         id: 'guide-assigned-signin',
         instruction: 'Guide the arbitrator to sign in with the assigned Zoom credentials before trying to start the hearing.',
         confirm: 'After signing in, can they see Home, Meetings, or Calendar and the scheduled hearing?',
-        no: { next: 'roadblock', roadblockId: 'roadblock-account-permission' },
+        no: { next: 'needs-review' },
       },
       {
         id: 'start-scheduled-hearing',
@@ -66,7 +66,7 @@ export const HOST_GUIDED_ROUTES = [
         instruction: 'Confirm again that the arbitrator is signed in with the assigned account and entered the correct scheduled hearing.',
         confirm: 'Do host controls appear after confirming the sign-in and hearing?',
         yes: { next: 'resolved' },
-        no: { next: 'roadblock', roadblockId: 'roadblock-account-permission' },
+        no: { next: 'needs-review' },
       },
     ],
     scripts: {
@@ -128,7 +128,7 @@ export const HOST_GUIDED_ROUTES = [
           mobile: 'Open Zoom, choose Join, enter the Meeting ID, tap Join, then enter the passcode.',
           web: 'Use the provided meeting link or the supported Zoom join page; do not independently create or change meeting details.',
         },
-        confirm: 'Does Zoom accept the Meeting ID and passcode?',
+        confirm: 'Did Zoom accept the provided Meeting ID and passcode, and did the arbitrator reach the intended hearing or expected entry state?',
         yes: { next: 'resolved' },
         no: { next: 'host-validity-check' },
       },
@@ -137,7 +137,7 @@ export const HOST_GUIDED_ROUTES = [
         instruction: 'Because the caller is the arbitrator/host, confirm whether the scheduled hearing appears in their Zoom meeting list while signed in with the assigned account.',
         confirm: 'Does the scheduled hearing appear in the assigned account?',
         yes: { next: 'roadblock', roadblockId: 'roadblock-meeting-details' },
-        no: { next: 'roadblock', roadblockId: 'roadblock-account-permission' },
+        no: { next: 'needs-review' },
       },
     ],
     scripts: {
@@ -189,14 +189,14 @@ export const HOST_GUIDED_ROUTES = [
         instruction: 'Have the arbitrator sign in with the assigned credentials, then re-enter the correct scheduled hearing.',
         confirm: 'Are host-level controls now visible?',
         yes: { next: 'resolved' },
-        no: { next: 'roadblock', roadblockId: 'roadblock-account-permission' },
+        no: { next: 'needs-review' },
       },
       {
         id: 'locate-toolbar',
         instruction: 'In a host session, locate the meeting controls toolbar. Hosts have additional meeting-management controls beyond standard participant controls.',
         confirm: 'Can the arbitrator now see and use the requested meeting-level control?',
         yes: { next: 'resolved' },
-        no: { next: 'roadblock', roadblockId: 'roadblock-account-permission' },
+        no: { next: 'needs-review' },
       },
     ],
     scripts: {
@@ -248,7 +248,7 @@ export const HOST_GUIDED_ROUTES = [
         instruction: 'Explain that Waiting Room is off by default for this program. If the arbitrator turned it on for the current meeting, locate Participants and check for a Waiting Room section.',
         confirm: 'Is a Waiting Room section visible with the participant listed?',
         yes: { next: 'admit-participant' },
-        no: { next: 'roadblock', roadblockId: 'roadblock-account-permission' },
+        no: { next: 'needs-review' },
       },
       {
         id: 'admit-participant',
@@ -259,7 +259,7 @@ export const HOST_GUIDED_ROUTES = [
         },
         confirm: 'Did the intended participant enter the hearing?',
         yes: { next: 'resolved' },
-        no: { next: 'roadblock', roadblockId: 'roadblock-account-permission' },
+        no: { next: 'needs-review' },
       },
     ],
     scripts: {
@@ -304,14 +304,14 @@ export const HOST_GUIDED_ROUTES = [
         instruction: 'Open Participants and locate the intended participant or the meeting-level controls at the bottom of the participant list.',
         confirm: 'Is the needed Mute, Ask to Unmute, Mute all, or Ask all to unmute option visible?',
         yes: { next: 'perform-audio-action' },
-        no: { next: 'roadblock', roadblockId: 'roadblock-account-permission' },
+        no: { next: 'needs-review' },
       },
       {
         id: 'perform-audio-action',
         instruction: 'Guide the arbitrator to use Mute or Ask to Unmute for an individual, or the corresponding all-participant option. Direct unmute is only available when the participant has already given the required consent.',
         confirm: 'Did the mute take effect or did the participant receive the unmute prompt?',
         yes: { next: 'resolved' },
-        no: { next: 'roadblock', roadblockId: 'roadblock-account-permission' },
+        no: { next: 'needs-review' },
       },
     ],
     scripts: {
@@ -367,7 +367,7 @@ export const HOST_GUIDED_ROUTES = [
         },
         confirm: 'Can the intended person now start sharing?',
         yes: { next: 'resolved' },
-        no: { next: 'roadblock', roadblockId: 'roadblock-account-permission' },
+        no: { next: 'needs-review' },
       },
     ],
     scripts: {
@@ -420,7 +420,7 @@ export const HOST_GUIDED_ROUTES = [
         id: 'os-detects-device',
         prompt: 'Does the computer or mobile device itself recognize the microphone/speaker/headset?',
         yes: { next: 'zoom-audio-checks' },
-        no: { next: 'roadblock', roadblockId: 'roadblock-device-hardware' },
+        no: { next: 'basic-connection-check' },
         unsure: { next: 'basic-connection-check' },
       },
     ],
@@ -448,7 +448,7 @@ export const HOST_GUIDED_ROUTES = [
         instruction: 'Confirm Zoom has normal microphone access on the device. Do not bypass managed-device or security restrictions.',
         confirm: 'Is the issue resolved with normal Zoom/device permission enabled?',
         yes: { next: 'resolved' },
-        no: { next: 'roadblock', roadblockId: 'roadblock-managed-permission' },
+        no: { next: 'needs-review' },
       },
     ],
     scripts: {
@@ -491,7 +491,7 @@ export const HOST_GUIDED_ROUTES = [
         id: 'os-detects-camera',
         prompt: 'Does the device or operating system recognize the camera?',
         yes: { next: 'zoom-camera-check' },
-        no: { next: 'roadblock', roadblockId: 'roadblock-device-hardware' },
+        no: { next: 'needs-review' },
         unsure: { next: 'zoom-camera-check' },
       },
     ],
@@ -512,7 +512,7 @@ export const HOST_GUIDED_ROUTES = [
         instruction: 'Confirm Zoom has normal camera access and that another application is not actively blocking the camera. Do not bypass managed security controls.',
         confirm: 'Does the camera now work in Zoom?',
         yes: { next: 'resolved' },
-        no: { next: 'roadblock', roadblockId: 'roadblock-managed-permission' },
+        no: { next: 'needs-review' },
       },
     ],
     scripts: {
@@ -574,14 +574,14 @@ export const HOST_GUIDED_ROUTES = [
         },
         confirm: 'Can the arbitrator now see the requested control?',
         yes: { next: 'use-basic-control' },
-        no: { next: 'roadblock', roadblockId: 'roadblock-account-permission' },
+        no: { next: 'needs-review' },
       },
       {
         id: 'use-basic-control',
         instruction: 'Guide only the requested permitted meeting-level action. Do not change locked account-level settings or make proceeding decisions.',
         confirm: 'Did the requested basic Zoom control perform the expected meeting-level action?',
         yes: { next: 'resolved' },
-        no: { next: 'roadblock', roadblockId: 'roadblock-account-permission' },
+        no: { next: 'needs-review' },
       },
     ],
     scripts: {
@@ -652,7 +652,7 @@ export const HOST_GUIDED_ROUTES = [
         instruction: 'Close and reopen the current Zoom meeting or app session once, then retry the approved join path. If Zoom displays an unstable-network message, note the exact message.',
         confirm: 'Can the arbitrator now join and remain connected?',
         yes: { next: 'resolved' },
-        no: { next: 'roadblock', roadblockId: 'roadblock-zoom-product' },
+        no: { next: 'needs-review' },
       },
     ],
     scripts: {
@@ -726,7 +726,7 @@ export const HOST_GUIDED_ROUTES = [
         instruction: 'Confirm the current app/browser meets Zoom’s supported requirements. If an update is available on a personal unmanaged device and the arbitrator is authorized to install it, use Zoom’s official update path. Do not bypass managed installation or security restrictions.',
         confirm: 'After the approved basic app/browser check, is the issue resolved?',
         yes: { next: 'resolved' },
-        no: { next: 'roadblock', roadblockId: 'roadblock-zoom-product' },
+        no: { next: 'needs-review' },
       },
     ],
     scripts: {
@@ -784,7 +784,7 @@ export const HOST_GUIDED_ROUTES = [
         instruction: 'If the question is only about the interface, identify the recording indicator and explain the current recording state shown by Zoom.',
         confirm: 'Is the question fully answered without changing recording settings or interpreting policy?',
         yes: { next: 'resolved' },
-        no: { next: 'roadblock', roadblockId: 'roadblock-proceeding-policy' },
+        no: { next: 'needs-review' },
       },
       {
         id: 'change-or-policy-request',
@@ -821,7 +821,7 @@ export function validateHostGuidedRoutes() {
     const validateBranch = branch => {
       if (!branch) return
       if (branch.roadblockId && !roadblockIds.has(branch.roadblockId)) errors.push(`${route.id}: unknown roadblock ${branch.roadblockId}`)
-      if (branch.next && !['resolved', 'roadblock'].includes(branch.next) && !routeStepIds.has(branch.next) && !routeGateIds.has(branch.next) && !HOST_GUIDED_ROUTES.some(item => item.id === branch.next)) {
+      if (branch.next && !['resolved', 'roadblock', 'needs-review'].includes(branch.next) && !routeStepIds.has(branch.next) && !routeGateIds.has(branch.next) && !HOST_GUIDED_ROUTES.some(item => item.id === branch.next)) {
         errors.push(`${route.id}: unknown next target ${branch.next}`)
       }
     }
