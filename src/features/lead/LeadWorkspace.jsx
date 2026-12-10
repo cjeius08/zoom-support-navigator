@@ -1,7 +1,7 @@
 import { useEffect,useState } from 'react'
 import { formatCallDocumentation } from '../training/callDocumentationFormat'
 import { derivePresenceState } from '../analytics/usageSummary'
-import { appendTeamOperation,canOverseeTeam,filterTeamRows,latestAction,loadTeamOperations,loadTeamSnapshot } from './teamApi'
+import { appendTeamOperation,canOverseeTeam,latestAction,loadTeamOperations,loadTeamSnapshot } from './teamApi'
 import './leadWorkspace.css'
 
 const TABS=[['overview','Team overview'],['usage','Usage analytics'],['notes','Call notes review'],['followups','Follow-up center'],['coaching','Coaching'],['feedback','Feedback review'],['announcements','Announcements'],['suggestions','Process suggestions']]
@@ -27,38 +27,38 @@ export function LeadWorkspace({profile,memberView=false}){
  const oversee=canOverseeTeam(profile)&&!memberView
  const admin=profile.role==='creator_admin'
  const [tab,setTab]=useState(oversee?'overview':'announcements')
- const [range,setRange]=useState(defaultDates),[selected,setSelected]=useState([]),[memberQuery,setMemberQuery]=useState(''),[role,setRole]=useState('all'),[query,setQuery]=useState(''),[statusFilter,setStatusFilter]=useState('all')
+ const [range,setRange]=useState(defaultDates),[selected,setSelected]=useState(null),[memberQuery,setMemberQuery]=useState(''),[role,setRole]=useState('all'),[query,setQuery]=useState(''),[statusFilter,setStatusFilter]=useState('all')
  const [target,setTarget]=useState(''),[revision,setRevision]=useState(0),[busy,setBusy]=useState(false),[actionError,setActionError]=useState(''),[message,setMessage]=useState('')
  const snapshotKey=JSON.stringify([profile.id,selected,range,revision])
  const [snapshot,setSnapshot]=useState({key:'',data:EMPTY,error:'',loading:true})
  const [operations,setOperations]=useState({owner:'',rows:[],loading:true,error:''})
- useEffect(()=>{if(!oversee)return;let live=true;Promise.resolve().then(()=>{const [start,end]=bounds(range);return loadTeamSnapshot(profile.id,selected,start,end)}).then(data=>{if(live)setSnapshot({key:snapshotKey,data,error:'',loading:false})}).catch(e=>{if(live)setSnapshot({key:snapshotKey,data:EMPTY,error:e.message||'Team data unavailable',loading:false})});return()=>{live=false}},[oversee,profile.id,selected,range,revision,snapshotKey])
+ useEffect(()=>{if(!oversee)return;let live=true;Promise.resolve().then(()=>{const [start,end]=bounds(range);return loadTeamSnapshot(profile.id,selected===null?[]:selected.length?selected:['00000000-0000-0000-0000-000000000000'],start,end)}).then(data=>{if(live)setSnapshot({key:snapshotKey,data,error:'',loading:false})}).catch(e=>{if(live)setSnapshot({key:snapshotKey,data:EMPTY,error:e.message||'Team data unavailable',loading:false})});return()=>{live=false}},[oversee,profile.id,selected,range,revision,snapshotKey])
  useEffect(()=>{let live=true;loadTeamOperations(profile.id).then(rows=>{if(live)setOperations({owner:profile.id,rows,error:'',loading:false})}).catch(e=>{if(live)setOperations({owner:profile.id,rows:[],error:e.message||'Team messages unavailable',loading:false})});return()=>{live=false}},[profile.id,revision])
  const current=snapshot.key===snapshotKey?snapshot:{...snapshot,loading:true,error:'',data:{...EMPTY,members:snapshot.data.members}}
  const data=current.data,ops=operations.owner===profile.id?operations.rows:[]
- const memberIds=data.members.filter(m=>(!selected.length||selected.includes(m.id))&&(role==='all'||m.workspace_role===role)).map(m=>m.id)
+ const memberIds=data.members.filter(m=>(selected===null||selected.includes(m.id))&&(role==='all'||m.workspace_role===role)).map(m=>m.id)
  const members=data.members.filter(m=>memberIds.includes(m.id))
  const name=id=>data.members.find(m=>m.id===id)?.username||'Team account'
- const match=(row)=>!query.trim()||JSON.stringify(row).toLowerCase().includes(query.trim().toLowerCase())
+ const match=(row)=>!query.trim()||[JSON.stringify(row),name(row.user_id||row.reporter_user_id||row.subject_id||row.actor_id)].join(' ').toLowerCase().includes(query.trim().toLowerCase())
  const scoped=(rows,key)=>rows.filter(row=>memberIds.includes(row[key])&&match(row))
  const notes=scoped(data.notes.slice(0,500),'user_id'),feedback=scoped(data.feedback.slice(0,500),'reporter_user_id'),usage=scoped(data.usage,'user_id')
  const followups=notes.filter(n=>n.outcome==='Follow-Up Required')
  const latest=(kind,id)=>latestAction(ops,kind,id)
  const targetOk=data.members.some(m=>m.id===target&&m.status==='active')
  const mySuggestions=ops.filter(o=>o.kind==='suggestion'&&(admin&&oversee||o.actor_id===profile.id))
- const visibleOps=rows=>rows.filter(o=>match(o)&&(statusFilter==='all'||o.status===statusFilter)&&(!oversee||(!selected.length&&role==='all')||memberIds.includes(o.subject_id||o.actor_id)||(o.kind==='announcement_published'&&!o.subject_id)))
- function switchTab(id){setTab(id);setQuery('');setStatusFilter('all');setActionError('');setMessage('')}
+ const visibleOps=rows=>rows.filter(o=>{let inRange=true;if(oversee){try{const [start,end]=bounds(range);inRange=o.created_at>=start&&o.created_at<end}catch{inRange=false}}return inRange&&match(o)&&(statusFilter==='all'||o.status===statusFilter)&&(!oversee||(selected===null&&role==='all')||memberIds.includes(o.subject_id||o.actor_id)||(o.kind==='announcement_published'&&!o.subject_id))})
+ function switchTab(id){setTab(id);setTarget('');setQuery('');setStatusFilter('all');setActionError('');setMessage('')}
  async function save(action){if(busy)return false;setBusy(true);setActionError('');setMessage('');try{await appendTeamOperation(profile.id,action);setMessage('Saved successfully.');setRevision(v=>v+1);return true}catch(e){setActionError(e.message||'Unable to save action.');return false}finally{setBusy(false)}}
- function toggleMember(id){setSelected(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id])}
+ function toggleMember(id){setSelected(prev=>{const ids=prev===null?data.members.map(m=>m.id):prev;return ids.includes(id)?ids.filter(x=>x!==id):[...ids,id]})}
  function recordStatus(kind,id){return latest(kind,id)?.status||'open'}
  const tabs=oversee?[...TABS,...(admin?[['audit','Audit log']]:[])]:[['announcements','Announcements'],['coaching','My coaching'],['followups','My follow-ups'],['suggestions','Process suggestions']]
  return <section className="console-view lead-workspace">
  <header className="lw-head"><div><p className="eyebrow">Ozzie for Ogletree · {oversee?'Team operations':'Your team'}</p><h1>{oversee?'Lead Workspace':'Team Updates'}</h1><p>{oversee?'Oversee the whole agent team. Original documentation and administrative controls stay protected.':'Read team announcements, review private coaching and suggest process improvements.'}</p></div><button type="button" onClick={()=>setRevision(v=>v+1)}>Refresh</button></header>
  <nav className="lw-tabs" aria-label="Team workspace sections">{tabs.map(([id,label])=><button type="button" key={id} aria-pressed={tab===id} onClick={()=>switchTab(id)}>{label}</button>)}</nav>
  {oversee&&<section className="lw-card lw-filters" aria-label="Team filters">
- <details><summary>Filter agents / members · {selected.length?selected.length+' selected':'All members'}</summary><label>Find member<input type="search" value={memberQuery} onChange={e=>setMemberQuery(e.target.value)}/></label><div className="lw-actions"><button type="button" onClick={()=>setSelected([])}>All members</button><button type="button" onClick={()=>setSelected(data.members.map(m=>m.id))}>Select all</button></div><div className="lw-member-picker">{data.members.filter(m=>m.username.toLowerCase().includes(memberQuery.toLowerCase())).map(m=><label className="lw-check" key={m.id}><input type="checkbox" checked={!selected.length||selected.includes(m.id)} onChange={()=>selected.length?toggleMember(m.id):setSelected(data.members.filter(x=>x.id!==m.id).map(x=>x.id))}/>{m.username} · {m.workspace_role}</label>)}</div></details>
+ <details><summary>Filter agents / members · {selected===null?'All members':selected.length+' selected'}</summary><label>Find member<input type="search" value={memberQuery} onChange={e=>setMemberQuery(e.target.value)}/></label><div className="lw-actions"><button type="button" onClick={()=>setSelected(null)}>All members</button><button type="button" onClick={()=>setSelected(data.members.map(m=>m.id))}>Select all</button><button type="button" onClick={()=>setSelected([])}>Clear selection</button></div><div className="lw-member-picker">{data.members.filter(m=>m.username.toLowerCase().includes(memberQuery.toLowerCase())).map(m=><label className="lw-check" key={m.id}><input type="checkbox" checked={selected===null||selected.includes(m.id)} onChange={()=>toggleMember(m.id)}/>{m.username} · {m.workspace_role}</label>)}</div></details>
  <label>Role<select value={role} onChange={e=>setRole(e.target.value)}><option value="all">All team roles</option><option value="member">Members</option><option value="lead">Leads</option></select></label>
- <label>From<input type="date" value={range.start} onChange={e=>setRange(v=>({...v,start:e.target.value}))}/></label><label>Through<input type="date" value={range.end} onChange={e=>setRange(v=>({...v,end:e.target.value}))}/></label><button type="button" onClick={()=>{setSelected([]);setRole('all');setRange(defaultDates());setQuery('');setStatusFilter('all');setMemberQuery('')}}>Reset filters</button>
+ <label>From<input type="date" value={range.start} onChange={e=>setRange(v=>({...v,start:e.target.value}))}/></label><label>Through<input type="date" value={range.end} onChange={e=>setRange(v=>({...v,end:e.target.value}))}/></label><button type="button" onClick={()=>{setSelected(null);setRole('all');setRange(defaultDates());setQuery('');setStatusFilter('all');setMemberQuery('')}}>Reset filters</button>
  </section>}
  <div className="lw-search"><label>Search this section<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a record, topic or member"/></label>{['followups','feedback','coaching','announcements','suggestions'].includes(tab)&&<label>Status<select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">All statuses</option>{(tab==='followups'?['open','in_progress','done']:tab==='feedback'?['new','reviewing','planned','resolved','closed','dismissed']:tab==='coaching'?['acknowledged','pending']:tab==='announcements'?['draft','published']:['submitted','reviewed','accepted','declined']).map(s=><option value={s} key={s}>{s.replaceAll('_',' ')}</option>)}</select></label>}</div>
  {current.error&&oversee&&<p role="alert">{current.error}</p>}{operations.error&&<p role="alert">{operations.error}</p>}{actionError&&<p role="alert">{actionError}</p>}{message&&<p role="status">{message}</p>}
