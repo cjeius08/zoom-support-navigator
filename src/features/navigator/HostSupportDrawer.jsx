@@ -242,6 +242,12 @@ export function HostSupportDrawer({
     followBranch(branch)
   }
 
+  function cannotVerifyStep() {
+    rememberCurrentState()
+    // No attempt or outcome is invented when a caller cannot perform/verify the action.
+    requireReview()
+  }
+
   function changeDevice(nextDevice) {
     setDevice(nextDevice)
     onContextChange?.({ device: nextDevice, role: 'Host' })
@@ -409,7 +415,7 @@ export function HostSupportDrawer({
 
         {phase === 'steps' && currentStep && <section className="host-step-card">
           <p className="eyebrow">Approved troubleshooting</p>
-          <h3>Step {stepIndex + 1}</h3>
+          <h3>Step {stepIndex + 1} of {activeRoute.steps.length}</h3>
 
           {currentStep.platformInstructions && !platformInstruction && <div className="host-device-required">
             <strong>Select a device with a documented instruction.</strong>
@@ -425,6 +431,7 @@ export function HostSupportDrawer({
             <div className="host-step-actions">
               <button type="button" className="guide-resolved" onClick={() => confirmStep('yes')}>Yes / confirmed</button>
               <button type="button" className="guide-not-resolved" onClick={() => confirmStep('no')}>No / not resolved</button>
+              <button type="button" onClick={cannotVerifyStep}>Cannot perform / verify this step</button>
             </div>
           </>}
         </section>}
@@ -441,6 +448,7 @@ export function HostSupportDrawer({
 
         {phase === 'review' && <section className="host-roadblock-card" role="status">
           <p className="eyebrow">Unresolved — verify the boundary</p>
+          <p>Review what has actually been confirmed. If a step was not performed, do not record it as attempted.</p>
           <h3>No referral condition has been confirmed.</h3>
           <p>Use the current Zoom Basic Support Boundaries, Decision Path &amp; Referral Process (pp. 7–11). Do not assume an account, permission, hardware or Zoom product issue. Select a roadblock only when the actual findings meet its documented condition.</p>
           {HOST_ROADBLOCKS.map(block => <details key={block.id}>
