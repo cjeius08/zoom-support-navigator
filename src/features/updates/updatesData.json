@@ -10,6 +10,19 @@
   },
   "updates": [
     {
+      "id": "personal-lead-workspace-evidence-20261211",
+      "date": "2026-12-11",
+      "area": "Lead Workspace / Process Suggestions",
+      "audience": "all",
+      "title": "Personal Lead Workspace and Suggestion Attachments",
+      "changed": "Lead work histories, coaching, reviews, follow-up actions, drafts and process suggestions are separated by account, with authorized administrative oversight. Coaching recipients are active regular members only. Lead-published announcements are delivered to regular members, while other leads cannot access the publishing lead's personal history. Process suggestions support private PDF and other file attachments (10 files, 10 MB each, 50 MB total) and up to 10 HTTPS reference links. Members can still receive messages intended for them. Redact confidential information before submitting evidence.",
+      "checks": [
+        "Open separate authorized lead accounts and verify their action histories are isolated.",
+        "Submit a process suggestion with a PDF and HTTPS reference link.",
+        "Check authenticated download and coaching recipient eligibility."
+      ]
+    },
+    {
       "id": "admin-invite-code-readability-20261211",
       "date": "2026-12-11",
       "area": "Admin / Team Management",
