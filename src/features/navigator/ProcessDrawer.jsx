@@ -358,6 +358,9 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
         ref={dialogRef}
         tabIndex={-1}
         className="process-drawer"
+        data-feedback-tab={TABS.find(([id]) => id === tab)?.[1]}
+        data-feedback-section={[process.title.trim(), tab === "quick" ? routeOptions.find(route => route.id === activeRouteId)?.label : null, tab === "quick" && outcome === "active" && !noApprovedDevicePath && currentStep ? `Step ${currentStepIndex + 1}: ${currentStep.title}` : null, tab === "quick" && outcome !== "active" ? `Outcome: ${outcome}` : null].filter(Boolean).join(" › ")}
+        data-feedback-device={sourceDevice || ""}
         role="dialog"
         aria-modal="true"
         aria-labelledby="drawer-title"
