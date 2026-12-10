@@ -48,6 +48,7 @@ export const HOST_GUIDED_ROUTES = [
         id: 'guide-assigned-signin',
         instruction: 'Guide the arbitrator to sign in with the assigned Zoom credentials before trying to start the hearing.',
         confirm: 'After signing in, can they see Home, Meetings, or Calendar and the scheduled hearing?',
+        yes: { next: 'start-scheduled-hearing' },
         no: { next: 'needs-review' },
       },
       {
@@ -136,7 +137,7 @@ export const HOST_GUIDED_ROUTES = [
         id: 'host-validity-check',
         instruction: 'Because the caller is the arbitrator/host, confirm whether the scheduled hearing appears in their Zoom meeting list while signed in with the assigned account.',
         confirm: 'Does the scheduled hearing appear in the assigned account?',
-        yes: { next: 'roadblock', roadblockId: 'roadblock-meeting-details' },
+        yes: { next: 'needs-review' },
         no: { next: 'needs-review' },
       },
     ],
@@ -644,7 +645,7 @@ export const HOST_GUIDED_ROUTES = [
         id: 'basic-internet-check',
         instruction: 'Use a browser to confirm the device has normal internet access and can reach Zoom’s website. Do not change firewall, VPN, proxy, or security settings.',
         confirm: 'Does normal internet access work on the device?',
-        yes: { next: 'basic-rejoin-check' },
+        yes: { next: 'network-restriction-check' },
         no: { next: 'roadblock', roadblockId: 'roadblock-network-security' },
       },
       {
@@ -760,7 +761,7 @@ export const HOST_GUIDED_ROUTES = [
       ],
     },
     programRules: [
-      'The program requires/uses automatic recording as defined by the client process.',
+      'Recording must remain active. Arbitrators must NOT stop or turn off recordings.',
       'Tier 1 may identify the recording indicator and explain basic Zoom controls.',
       'Tier 1 must not change required recording settings or interpret recording/privacy/confidentiality policy.',
       'Generic Zoom documentation may show pause/stop or automatic-recording settings, but those actions are not an instruction for this program when they conflict with the client rule.',
