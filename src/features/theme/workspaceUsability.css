@@ -1,0 +1,109 @@
+/* Cross-workspace accessibility/reflow pass. Loaded after legacy presentation
+   layers. Preserve approved copy, role controls, logo and existing themes. */
+html:is([data-theme=day],[data-theme=night]) .ozzie-dual-nav {
+  --ozzie-focus: var(--read-ring,#2675b9);
+}
+/* Keep final controls reachable above the always-present feedback launcher. */
+html:is([data-theme=day],[data-theme=night]) .ozzie-dual-nav .app-main.app-main-horizontal {
+  padding-bottom: max(5rem,calc(4rem + env(safe-area-inset-bottom))) !important;
+  min-width:0;
+}
+.ozzie-dual-nav .app-main > *, .ozzie-dual-nav .app-main :is(.console-view,.view-heading,.view-heading > div,.saved-note-card,.saved-note-meta > div,.usage-table-wrap) {
+  min-inline-size:0;
+  max-inline-size:100%;
+  box-sizing:border-box;
+}
+.ozzie-dual-nav .app-main :is(.console-view,.navigator,.process-documents-reader) :is(p,dd,li,blockquote,pre,h1,h2,h3,h4,small) {
+  overflow-wrap:anywhere;
+}
+.ozzie-dual-nav .app-main :is(.saved-note-details pre,.private-message p,.fb-inbox-body,.mf-report-body) {
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.ozzie-dual-nav :is(button,a[href],summary,input,select,textarea,[tabindex]):focus-visible {
+  outline: 3px solid var(--ozzie-focus) !important;
+  outline-offset: 2px;
+}
+.ozzie-dual-nav .app-main :is([id^=flex-],:focus-visible) {
+  scroll-margin-block-start:calc(var(--ozzie-top-height,4.5rem) + 12px);
+  scroll-margin-block-end:5rem;
+}
+.ozzie-dual-nav .app-main :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {
+  min-inline-size:0;max-inline-size:100%;box-sizing:border-box;
+}
+.ozzie-dual-nav .app-main .usage-table-wrap {
+  overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;
+}
+.ozzie-dual-nav .app-main .usage-table-wrap:focus-visible {outline-offset:0}
+.ozzie-dual-nav .app-main :is(.view-heading,.saved-notes-filter-actions,.saved-notes-search-row,.usage-report-heading) {
+  flex-wrap:wrap;
+}
+/* Preserve readable labels in the new modules. Use available container
+   width, not just viewport width: the persistent desktop rail consumes space. */
+.ozzie-dual-nav .app-main :is(.agent-pilot,.weekly-pulse,.ozzie-notifications,.member-feedback,.organized-feedback) {
+  font-size:1rem;line-height:1.5;
+}
+html:is([data-theme=day],[data-theme=night]) .ozzie-dual-nav .app-main :is(.agent-pilot,.weekly-pulse,.ozzie-notifications,.member-feedback,.organized-feedback) :is(button,select,textarea,input:not([type=checkbox]):not([type=radio])) {
+  min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal;
+}
+html:is([data-theme=day],[data-theme=night]) .ozzie-dual-nav .app-main :is(.agent-pilot,.weekly-pulse,.ozzie-notifications,.member-feedback,.organized-feedback) button {
+  min-height:2.5rem;line-height:1.35;
+}
+.ozzie-dual-nav .app-main :is(.agent-pilot .ap-muted,.agent-pilot small,.weekly-pulse small,.weekly-pulse .pulse-muted,.ozzie-notifications time,.ozzie-notifications .notice-foot,.member-feedback .mf-muted,.member-feedback .mf-report-meta,.organized-feedback .fb-inbox-row-meta) {
+  font-size:.875rem;line-height:1.45;
+}
+.ozzie-dual-nav .app-main :is(.agent-pilot .ap-stats,.weekly-pulse .pulse-stats,.weekly-pulse .pulse-breakdown,.weekly-pulse .pulse-missions) {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));
+}
+.ozzie-dual-nav .app-main .agent-pilot .ap-form-grid {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
+}
+.ozzie-dual-nav .app-main .weekly-pulse .pulse-result-head>div:last-child {min-width:min(100%,180px)}
+.ozzie-dual-nav .app-main .ozzie-notifications .notice-row {flex-wrap:wrap}
+.ozzie-dual-nav .app-main .ozzie-notifications .notice-actions {max-width:100%;flex-wrap:wrap}
+.ozzie-dual-nav .app-main .organized-feedback .fb-inbox-toolbar {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));
+}
+.ozzie-dual-nav .app-main .organized-feedback .fb-inbox-row-top {flex-wrap:wrap}
+.ozzie-dual-nav .app-main :is(.mf-status,.fb-inbox-status) {white-space:normal;overflow-wrap:anywhere}
+.ozzie-dual-nav .app-main :is(.private-message,.private-attachment-list li,.private-conversation) {min-width:0;overflow-wrap:anywhere}
+.ozzie-dual-nav .app-main .private-attachment-list li {flex-wrap:wrap}
+.ozzie-dual-nav .app-main :is(.mf-grid,.fb-inbox-grid) > * {min-width:0}
+/* The fixed rail reduces the detail pane width on medium desktop. Keep the
+   existing list/detail switch (and its Back action) available earlier. */
+@media (max-width:1180px) {
+  .ozzie-dual-nav .app-main .member-feedback .mf-grid,
+  .ozzie-dual-nav .app-main .organized-feedback .fb-inbox-grid {grid-template-columns:minmax(0,1fr)}
+  .ozzie-dual-nav .app-main .member-feedback .mf-grid:not(.mf-show-detail) .mf-detail,
+  .ozzie-dual-nav .app-main .member-feedback .mf-show-detail .mf-list,
+  .ozzie-dual-nav .app-main .organized-feedback .fb-inbox-grid:not(.showing-detail) .fb-inbox-detail,
+  .ozzie-dual-nav .app-main .organized-feedback .showing-detail .fb-inbox-list {display:none}
+  .ozzie-dual-nav .app-main :is(.mf-back,.fb-inbox-back) {display:inline-flex}
+  .ozzie-dual-nav .app-main :is(.mf-report-list,.fb-inbox-list) {max-height:none}
+}
+/* Avoid clipping the tracker label / stage / toggle at large text zoom. */
+.ozzie-dual-nav .compact-call-tracker-heading {flex-wrap:wrap}
+.ozzie-dual-nav .compact-call-tracker-heading strong {min-width:0;white-space:normal;overflow-wrap:anywhere}
+.ozzie-dual-nav .compact-call-tracker-current {flex-wrap:wrap}
+.ozzie-dual-nav .compact-call-tracker-actions button {min-height:2rem}
+.ozzie-dual-nav .compact-call-tracker-details {font-size:.875rem;line-height:1.5;overflow-wrap:anywhere}
+.ozzie-dual-nav .compact-call-tracker .compact-call-minimize-toggle {min-width:2rem;min-height:2rem}
+/* Short windows must still have a usable restore control. */
+html:is([data-theme=day],[data-theme=night]) .ozzie-dual-nav:has(> .documentation-dock-minimized) .compact-call-tracker--home.compact-call-tracker--minimized {
+  max-height: max(3rem,calc(100dvh - 5rem)) !important;
+}
+.ozzie-dual-nav .workspace-skip-link {
+  position:fixed;inset:8px auto auto 8px;z-index:40000;padding:10px 16px;
+  background:var(--read-bg,#fff);color:var(--read-ink,#173249);
+  border:2px solid var(--ozzie-focus);border-radius:7px;
+  transform:translateY(calc(-100% - 16px));
+}
+.ozzie-dual-nav .workspace-skip-link:focus {transform:none}
+@media(max-width:800px),(hover:none) and (pointer:coarse) {
+  .ozzie-dual-nav .app-main :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {font-size:max(1rem,16px)}
+  html:is([data-theme=day],[data-theme=night]) .ozzie-dual-nav .app-main :is(.agent-pilot,.weekly-pulse,.ozzie-notifications,.member-feedback,.organized-feedback) button {min-height:44px}
+  .ozzie-dual-nav .app-main .organized-feedback .fb-inbox-context dl {grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}
+}
+@media(prefers-reduced-motion:reduce) {
+  .ozzie-dual-nav .app-main.ozzie-page-enter {animation:none!important}
+  .ozzie-dual-nav .app-main :is(.agent-pilot,.weekly-pulse) * {animation:none!important;transition:none!important}
+}

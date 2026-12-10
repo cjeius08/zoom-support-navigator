@@ -288,6 +288,7 @@ export function AppShell({ profile, children, onLogout, onAvatarChange, onPasswo
   }
 
   return <div className="app-shell app-shell-horizontal ozzie-dual-nav" data-view={currentView} style={style}>
+    <a className="workspace-skip-link" href="#workspace-content" onClick={event => { event.preventDefault(); const main = document.getElementById("workspace-content"); main?.focus(); main?.scrollIntoView?.({block:"start"}) }}>Skip to workspace content</a>
     <header className="app-header app-header-horizontal">
       <div className="app-header-brand-row">
         <div className="ozzie-brand-dock" aria-label="Ozzie for Ogletree">
@@ -412,7 +413,7 @@ export function AppShell({ profile, children, onLogout, onAvatarChange, onPasswo
       onSelect={onCommandSelect}
     />}
 
-    <main key={currentView} className="app-main app-main-horizontal ozzie-page-enter" data-page-transition={currentView}>
+    <main id="workspace-content" tabIndex={-1} key={currentView} className="app-main app-main-horizontal ozzie-page-enter" data-page-transition={currentView}>
       {currentView !== 'navigator' && <div className="workspace-page-nav">
         <button
           type="button"

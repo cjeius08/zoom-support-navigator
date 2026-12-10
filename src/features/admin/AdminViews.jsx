@@ -946,7 +946,7 @@ export function UsageAnalytics({ onOpenSavedNotes = () => {} }) {
                   <section className="usage-report-panel" aria-labelledby="usage-members-title">
                     <h2 id="usage-members-title">Usage by team member</h2>
                     {report.users.length ? (
-                      <div className="usage-table-wrap">
+                      <div className="usage-table-wrap" tabIndex={0} role="region" aria-label="Scrollable report table">
                         <table className="usage-table">
                           <caption className="sr-only">Usage totals by team member</caption>
                           <thead><tr><th scope="col">Member</th><th scope="col">Role</th><th scope="col">Active time</th><th scope="col">Sessions</th><th scope="col">Page views</th><th scope="col">Feature actions</th></tr></thead>
@@ -970,7 +970,7 @@ export function UsageAnalytics({ onOpenSavedNotes = () => {} }) {
                   <section className="usage-report-panel" aria-labelledby="usage-pages-title">
                     <h2 id="usage-pages-title">Usage by page or section</h2>
                     {report.byPage.length ? (
-                      <div className="usage-table-wrap">
+                      <div className="usage-table-wrap" tabIndex={0} role="region" aria-label="Scrollable report table">
                         <table className="usage-table">
                           <caption className="sr-only">Recorded page views by page or section</caption>
                           <thead><tr><th scope="col">Page or section</th><th scope="col">Page views</th></tr></thead>
@@ -987,7 +987,7 @@ export function UsageAnalytics({ onOpenSavedNotes = () => {} }) {
                   <section className="usage-report-panel" aria-labelledby="usage-features-title">
                     <h2 id="usage-features-title">Usage by feature or tool</h2>
                     {report.byFeature.length ? (
-                      <div className="usage-table-wrap">
+                      <div className="usage-table-wrap" tabIndex={0} role="region" aria-label="Scrollable report table">
                         <table className="usage-table">
                           <caption className="sr-only">Feature actions by tool or event type</caption>
                           <thead><tr><th scope="col">Feature or action</th><th scope="col">Uses</th></tr></thead>
@@ -1006,7 +1006,7 @@ export function UsageAnalytics({ onOpenSavedNotes = () => {} }) {
                 {section === "activity" && <section className="usage-report-panel usage-recent-activity" aria-labelledby="usage-activity-title">
                     <h2 id="usage-activity-title">Recent activity</h2>
                     {report.recentActivity.length ? (
-                      <div className="usage-table-wrap">
+                      <div className="usage-table-wrap" tabIndex={0} role="region" aria-label="Scrollable report table">
                         <table className="usage-table">
                           <caption className="sr-only">Recent recorded activity</caption>
                           <thead><tr><th scope="col">Time</th><th scope="col">Member</th><th scope="col">Action</th><th scope="col">Page or section</th><th scope="col">Feature or tool</th></tr></thead>
@@ -1040,7 +1040,7 @@ export function UsageAnalytics({ onOpenSavedNotes = () => {} }) {
                     <div aria-label={`Offline: ${report.presenceCounts.offline}`}><strong>{report.presenceCounts.offline}</strong><span>Offline</span></div>
                   </div>
                   {report.users.length ? (
-                    <div className="usage-table-wrap">
+                    <div className="usage-table-wrap" tabIndex={0} role="region" aria-label="Scrollable report table">
                       <table className="usage-table">
                         <caption className="sr-only">Current user presence</caption>
                         <thead><tr><th scope="col">Member</th><th scope="col">Role</th><th scope="col">Presence</th><th scope="col">Last interaction</th></tr></thead>
