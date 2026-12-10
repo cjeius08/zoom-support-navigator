@@ -276,7 +276,7 @@ export function Navigator({ theme = 'day', onThemeChange = () => {}, isAdmin = f
       current_section: selectedHostRoute ? 'Host guided support drawer' : selectedHostRoadblock ? 'Host roadblock drawer' : selectedRoute ? 'Common Issue drawer' : selected ? 'Process Guide drawer' : category || null,
       active_device: callContext.device,
       active_caller_role: callContext.role,
-      active_common_issue: selectedHostRoute?.topicId ?? selectedHostRoadblock?.id ?? selectedRoute?.id ?? null,
+      active_common_issue: selectedHostRoute ? `host:${selectedHostRoute.topicId}` : selectedHostRoadblock ? `host-roadblock:${selectedHostRoadblock.id}` : selectedRoute?.id ?? null,
       process_id: selected?.id ?? null,
       category_id: selectedRoute?.categoryId ?? selected?.category ?? category ?? null,
     })
