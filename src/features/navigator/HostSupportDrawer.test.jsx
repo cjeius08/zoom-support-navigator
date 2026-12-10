@@ -17,7 +17,7 @@ it('requires Host confirmation before showing troubleshooting', async () => {
   expect(screen.getByText(/Is Waiting Room enabled/i)).toBeInTheDocument()
 })
 
-it('opens a roadblock immediately when a confirmation hits a Tier 1 boundary', async () => {
+it('checks basic hardware connection before referring an unrecognized device', async () => {
   const user = userEvent.setup()
   const route = HOST_GUIDED_ROUTES.find(item => item.id === 'host-audio-guided')
   render(<HostSupportDrawer route={route} onClose={() => {}} />)
@@ -25,6 +25,8 @@ it('opens a roadblock immediately when a confirmation hits a Tier 1 boundary', a
   await user.click(screen.getByRole('button', { name: 'Others cannot hear the arbitrator' }))
   await user.click(screen.getByRole('button', { name: 'USB headset/device' }))
   await user.click(screen.getByRole('button', { name: 'No' }))
+  expect(screen.getByText(/Does the operating system\/device now recognize/i)).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'No / not resolved' }))
 
   expect(screen.getByText('Tier 1 roadblock')).toBeInTheDocument()
   const roadblockCard = screen.getByText('Tier 1 roadblock').closest('.host-roadblock-card')
@@ -45,6 +47,7 @@ it('adds a direct roadblock to the existing Call Documentation handoff without c
   expect(onAddToDocumentation).toHaveBeenCalledTimes(1)
   expect(onAddToDocumentation.mock.calls[0][0].exactIssue).toMatch(/Zoom account, sign-in, license/i)
   expect(onAddToDocumentation.mock.calls[0][0].resolutionNextSteps).toMatch(/Suggested wording/i)
+  expect(onAddToDocumentation.mock.calls[0][0].stepsResult).toBe('No troubleshooting actions recorded in this guide.')
 })
 
 
@@ -70,11 +73,13 @@ it('returns from an immediate roadblock to the exact previous confirmation', asy
   await user.click(screen.getByRole('button', { name: 'Others cannot hear the arbitrator' }))
   await user.click(screen.getByRole('button', { name: 'USB headset/device' }))
   await user.click(screen.getByRole('button', { name: 'No' }))
+  expect(screen.getByText(/Does the operating system\/device now recognize/i)).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'No / not resolved' }))
 
   expect(screen.getByText('Tier 1 roadblock')).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: /Back to previous troubleshooting step/i }))
 
-  expect(screen.getByText(/Does the computer or mobile device itself recognize/i)).toBeInTheDocument()
+  expect(screen.getByText(/Does the operating system\/device now recognize/i)).toBeInTheDocument()
   expect(screen.queryByText('Tier 1 roadblock')).not.toBeInTheDocument()
 })
 
@@ -106,4 +111,14 @@ it('shows the Host Common Issue suggested script with its official Zoom source',
   expect(within(scriptCard).getByRole('link', { name: /Verify in Zoom Support/i }))
     .toHaveAttribute('href', expect.stringContaining('KB0065164'))
   expect(within(scriptCard).getByRole('button', { name: 'Copy Script' })).toBeInTheDocument()
+})
+
+it('does not diagnose account permissions when a requested host control remains missing', async () => {
+  const user = userEvent.setup()
+  const route = HOST_GUIDED_ROUTES.find(item => item.id === 'host-controls-guided')
+  render(<HostSupportDrawer route={route} onClose={() => {}} />)
+  await user.click(screen.getByRole('button', { name: 'No', exact: true }))
+  await user.click(screen.getByRole('button', { name: 'No / not resolved' }))
+  expect(screen.getByText('No referral condition has been confirmed.')).toBeInTheDocument()
+  expect(screen.queryByText('Tier 1 roadblock')).not.toBeInTheDocument()
 })
