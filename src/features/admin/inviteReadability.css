@@ -1,0 +1,60 @@
+/* Scoped invitation dialog: explicit opaque surface/text pair in both themes.
+   Legacy .one-time-code code used a pale blue foreground on a light surface. */
+html[data-theme="day"] .team-invite-dialog {
+  --invite-bg:#ffffff;--invite-ink:#173249;--invite-muted:#435d6c;
+  --invite-code-bg:#e8f1fa;--invite-code-ink:#102e4b;--invite-border:#567b9f;
+  --invite-error:#912018;--invite-button:#1455a0;--invite-on-button:#ffffff;
+}
+html[data-theme="night"] .team-invite-dialog {
+  --invite-bg:#192a35;--invite-ink:#f1f6f8;--invite-muted:#d2e1e5;
+  --invite-code-bg:#101f30;--invite-code-ink:#eaf5ff;--invite-border:#91b8da;
+  --invite-error:#ffb9b0;--invite-button:#a6d2ff;--invite-on-button:#102e4b;
+}
+html:is([data-theme="day"],[data-theme="night"]) .app-shell-horizontal .team-invite-dialog {
+  color:var(--invite-ink)!important;background:var(--invite-bg)!important;
+  border-color:var(--invite-border);box-sizing:border-box;
+  max-height:calc(100dvh - 24px);max-width:calc(100vw - 24px);
+  overflow-y:auto;overscroll-behavior:contain;
+}
+html:is([data-theme="day"],[data-theme="night"]) .app-shell-horizontal .team-invite-dialog :is(h2,label,strong) {
+  color:var(--invite-ink)!important;opacity:1;
+}
+.team-invite-dialog .invite-fields {border:0;padding:0;margin:0;min-width:0;}
+html:is([data-theme="day"],[data-theme="night"]) .app-shell-horizontal .team-invite-dialog :is(input,select,select option) {
+  color:var(--invite-ink)!important;background:var(--invite-bg)!important;
+  border-color:var(--invite-border)!important;opacity:1;max-width:100%;box-sizing:border-box;
+}
+html:is([data-theme="day"],[data-theme="night"]) .app-shell-horizontal .team-invite-dialog :is(.invite-help,.invite-code-result p) {
+  color:var(--invite-muted)!important;font-size:.9rem;line-height:1.5;overflow-wrap:anywhere;
+}
+html:is([data-theme="day"],[data-theme="night"]) .app-shell-horizontal .team-invite-dialog .invite-error {color:var(--invite-error)!important;overflow-wrap:anywhere}
+html:is([data-theme="day"],[data-theme="night"]) .app-shell-horizontal .team-invite-dialog .invite-code-result {
+  background:var(--invite-bg)!important;color:var(--invite-ink)!important;
+  border:1px solid var(--invite-border)!important;
+  min-width:0;max-width:100%;box-sizing:border-box;gap:10px;
+}
+html:is([data-theme="day"],[data-theme="night"]) .app-shell-horizontal .team-invite-dialog .invite-code-result code {
+  display:block!important;visibility:visible!important;opacity:1!important;
+  color:var(--invite-code-ink)!important;-webkit-text-fill-color:var(--invite-code-ink)!important;
+  background:var(--invite-code-bg)!important;border:1px solid var(--invite-border)!important;
+  border-radius:8px;box-sizing:border-box;width:100%;min-width:0;max-width:100%;
+  padding:14px 10px;font-family:ui-monospace,Consolas,monospace!important;
+  font-size:clamp(1rem,4vw,1.3rem)!important;font-weight:700;line-height:1.5;
+  letter-spacing:.04em;white-space:normal!important;overflow-wrap:anywhere;word-break:normal;
+  user-select:all;-webkit-user-select:all;cursor:text;text-align:center;
+}
+html:is([data-theme="day"],[data-theme="night"]) .app-shell-horizontal .team-invite-dialog .invite-copy-button {
+  color:var(--invite-on-button)!important;background:var(--invite-button)!important;
+  border:1px solid var(--invite-button)!important;min-height:44px;
+  width:100%;white-space:normal;font-weight:700;
+}
+.team-invite-dialog .invite-copy-status:empty {display:none}
+.team-invite-dialog .invite-code-result p {margin:0}
+.team-invite-dialog .dialog-actions {flex-wrap:wrap}
+.team-invite-dialog :is(button,code,input,select):focus-visible {
+  outline:3px solid var(--invite-border)!important;outline-offset:2px;
+}
+@media(max-width:800px) {
+  .team-invite-dialog :is(input,select) {font-size:16px!important}
+  .team-invite-dialog .dialog-actions button {min-height:44px}
+}
