@@ -1,0 +1,156 @@
+/* Late, scoped layout corrections. Use a single vertical scroll owner for
+ * all guide variants: their children vary with tracker, context and tabs. */
+html[data-theme] .ozzie-dual-nav .drawer-backdrop {
+  position:fixed!important;inset:0!important;z-index:100!important;
+  height:100dvh;max-height:100dvh;overflow:hidden;
+}
+html[data-theme] .ozzie-dual-nav .app-main:has(.drawer-backdrop) {
+  animation:none!important;transform:none!important;
+}
+html[data-theme] .ozzie-dual-nav .drawer-backdrop > .process-drawer {
+  display:flex!important;flex-direction:column!important;
+  align-items:stretch;justify-content:flex-start;
+  position:absolute!important;inset:0 0 0 auto!important;
+  height:100%!important;max-height:100%!important;min-height:0;
+  max-width:100%;box-sizing:border-box;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  overscroll-behavior:contain;scroll-padding-block:12px 5rem;
+}
+html[data-theme] .ozzie-dual-nav .process-drawer > * {
+  flex:0 0 auto!important;min-width:0;max-width:100%;box-sizing:border-box;
+}
+html[data-theme] .ozzie-dual-nav .process-drawer > .drawer-content {
+  flex:1 0 auto!important;height:auto!important;max-height:none!important;
+  min-height:0!important;overflow:visible!important;padding-bottom:5rem!important;
+}
+html[data-theme] .ozzie-dual-nav .process-drawer > .drawer-header {
+  position:static!important;min-height:0!important;height:auto!important;
+  align-items:flex-start;gap:.65rem;overflow:visible!important;
+}
+html[data-theme] .ozzie-dual-nav .drawer-header > div:first-child {
+  flex:1 1 auto;min-width:0;max-width:100%;overflow-wrap:anywhere;
+}
+html[data-theme] .ozzie-dual-nav .drawer-header :is(h2,p,.process-category) {
+  display:block;white-space:normal!important;overflow:visible!important;
+  overflow-wrap:anywhere;line-height:1.4;max-height:none!important;
+}
+html[data-theme] .ozzie-dual-nav .drawer-header-actions {flex:0 0 auto;align-items:center;flex-wrap:wrap}
+html[data-theme] .ozzie-dual-nav .process-drawer .drawer-close {flex:none;min-width:2.5rem;min-height:2.5rem}
+html[data-theme] .ozzie-dual-nav .process-drawer > .process-tabs {
+  position:static!important;display:flex!important;flex-wrap:wrap!important;
+  height:auto!important;min-height:0;max-height:none!important;overflow:visible!important;
+}
+html[data-theme] .ozzie-dual-nav .process-tabs button {
+  flex:1 1 auto;min-width:0;max-width:100%;white-space:normal!important;overflow-wrap:anywhere;
+}
+html[data-theme] .ozzie-dual-nav .process-drawer > .compact-call-tracker--drawer {
+  position:static!important;top:auto!important;max-width:calc(100% - 1.5rem);
+  min-height:0;max-height:none!important;overflow:visible!important;opacity:1!important;
+}
+html[data-theme] .ozzie-dual-nav .compact-call-tracker {
+  --tracker-bg:#102b43;--tracker-ink:#f1f7ff;--tracker-muted:#c3dfef;
+  --tracker-button:#173b59;--tracker-border:#8fc0e4;
+  background:var(--tracker-bg)!important;color:var(--tracker-ink)!important;
+  border-color:var(--tracker-border);
+  box-sizing:border-box;
+}
+html[data-theme] .ozzie-dual-nav .compact-call-tracker :is(.compact-call-tracker-heading strong,.compact-call-tracker-current strong,.compact-call-tracker-details blockquote) {
+  color:var(--tracker-ink)!important;-webkit-text-fill-color:var(--tracker-ink)!important;
+  font-size:.95rem!important;line-height:1.4;
+  white-space:normal!important;overflow-wrap:anywhere;
+}
+html[data-theme] .ozzie-dual-nav .compact-call-tracker :is(.compact-call-tracker-number,.compact-call-tracker-details p,.compact-call-tracker-details small) {
+  color:var(--tracker-muted)!important;font-size:.85rem!important;line-height:1.45;
+}
+html[data-theme] .ozzie-dual-nav .compact-call-tracker button {
+  background:var(--tracker-button)!important;color:var(--tracker-ink)!important;
+  border-color:var(--tracker-border)!important;font-size:.85rem!important;white-space:normal!important;
+  min-height:2rem;
+}
+html[data-theme] .ozzie-dual-nav .compact-call-tracker button:disabled {opacity:.6}
+html[data-theme] .ozzie-dual-nav .compact-call-tracker-current strong {flex:1 1 9rem;min-width:0}
+html[data-theme] .ozzie-dual-nav .compact-call-tracker-details {max-height:none;overflow:visible}
+html[data-theme] .ozzie-dual-nav .compact-call-tracker--home .compact-call-tracker-details {max-height:200px;overflow:auto}
+html[data-theme] .ozzie-dual-nav .compact-call-tracker-actions {flex-wrap:wrap}
+html[data-theme] .ozzie-dual-nav .compact-call-tracker--home:not(.compact-call-tracker--reading):not(:focus-within):not(:hover) {opacity:.88}
+html[data-theme] .ozzie-dual-nav .compact-call-tracker--home:has(.compact-call-tracker-heading) {min-height:2.75rem!important}
+@media (max-height:540px),(max-width:800px) {
+  /* Short windows cannot reserve space for every fixed tool. Put the home
+   * tracker back in document flow, and scroll it with the call workspace. */
+  html[data-theme] .ozzie-dual-nav .navigator .compact-call-tracker--home,
+  html[data-theme] .ozzie-dual-nav:has(> .documentation-dock-minimized) .navigator .compact-call-tracker--home {
+    position:static!important;inset:auto!important;width:100%!important;
+    max-width:100%;height:auto!important;max-height:none!important;
+    margin:.65rem 0;overflow:visible!important;opacity:1!important;
+  }
+  html[data-theme] .ozzie-dual-nav .compact-call-tracker--home .compact-call-tracker-details {max-height:none;overflow:visible}
+  html[data-theme] .ozzie-dual-nav .process-drawer .drawer-header {padding:.75rem 1rem}
+  html[data-theme] .ozzie-dual-nav .process-drawer .drawer-header h2 {font-size:1.2rem!important}
+}
+/* Other overlay surfaces: don't let the navigation or the viewport clip a
+ * modal's opening/closing controls. Existing role gates remain unchanged. */
+html[data-theme] .ozzie-dual-nav .modal-backdrop {
+  z-index:110!important;overflow-y:auto;overscroll-behavior:contain;
+  box-sizing:border-box;max-height:100dvh;padding:12px;
+}
+html[data-theme] .ozzie-dual-nav :is(.profile-panel,.training-viewer) {
+  box-sizing:border-box;min-width:0;max-width:100%;
+  max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;
+  overscroll-behavior:contain;
+}
+html[data-theme] .ozzie-dual-nav :is(.profile-panel,.training-viewer) :is(h2,p,label,pre) {overflow-wrap:anywhere}
+html[data-theme] .ozzie-dual-nav :is(.dialog-actions,.training-viewer header,.training-viewer footer,.documentation-dock-window-actions) {flex-wrap:wrap}
+html[data-theme] .ozzie-dual-nav .documentation-dock:not(.documentation-dock-minimized) {
+  min-height:0;max-height:calc(100dvh - 12px);box-sizing:border-box;
+}
+html[data-theme] .ozzie-dual-nav .documentation-dock:not(.documentation-dock-minimized) :is(.documentation-dock-header,.documentation-dock-footer) {flex-shrink:0}
+@media(max-height:540px) {
+  html[data-theme] .app-shell-horizontal.ozzie-dual-nav > .documentation-dock:not(.documentation-dock-minimized) {
+    overflow-y:auto!important;overscroll-behavior:contain;
+  }
+  html[data-theme] .ozzie-dual-nav .documentation-dock:not(.documentation-dock-minimized) .documentation-dock-body {flex:0 0 auto;overflow:visible!important}
+}
+/* Use actual available width within the sidebar, rather than browser width
+ * alone, for multi-column pages and long source text. */
+.ozzie-dual-nav .app-main :is(.updates-view,.training-library,.flex-hub-view,.process-documents-view,.lead-workspace,.console-view) {
+  min-width:0;max-width:100%;box-sizing:border-box;
+}
+.ozzie-dual-nav .app-main :is(.console-metadata,.update-details,.updates-policy) {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));
+}
+.ozzie-dual-nav .app-main :is(.update-card,.update-card > header > div,.update-details > section,.console-metadata > div,.updates-policy > div) {min-width:0}
+.ozzie-dual-nav .app-main .update-card > header {flex-wrap:wrap}
+.ozzie-dual-nav .app-main :is(.update-card h2,.update-area,.console-metadata dd,.update-details p,.update-details li) {overflow-wrap:anywhere;white-space:normal}
+.ozzie-dual-nav .app-main :is(.guided-lesson-visual,.guided-lesson-split,.device-platform-notes) {grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
+.ozzie-dual-nav .app-main :is(.guided-lesson-panel > header,.process-document-reader-toolbar,.lw-head,.lw-tabs) {flex-wrap:wrap;min-width:0}
+.ozzie-dual-nav .app-main :is(.source-pages,.process-document-pages,.training-library) :is(img,video,iframe) {max-width:100%}
+.ozzie-dual-nav .app-main :is(.lw-table,.usage-table-wrap) {max-width:100%;overflow-x:auto}
+html[data-theme="day"] .updates-view {
+  --updates-admin-ink:#643800;--updates-admin-bg:#ffecd0;
+  --updates-history-ink:#293d53;--updates-history-bg:#e8eff6;
+}
+html[data-theme="night"] .updates-view {
+  --updates-admin-ink:#ffe1a8;--updates-admin-bg:#442a0d;
+  --updates-history-ink:#e6eef9;--updates-history-bg:#2a3b50;
+}
+html[data-theme] .ozzie-dual-nav .updates-view :is(.update-audience-badge,.update-history-badge) {
+  font-size:.85rem!important;line-height:1.4;min-height:1.6rem;
+  font-weight:750;letter-spacing:0;text-transform:none;white-space:normal;overflow-wrap:anywhere;
+  border:1px solid currentColor!important;opacity:1!important;
+}
+html[data-theme] .ozzie-dual-nav .updates-view .update-audience-badge {
+  color:var(--updates-admin-ink)!important;background:var(--updates-admin-bg)!important;
+  -webkit-text-fill-color:var(--updates-admin-ink)!important;
+}
+html[data-theme] .ozzie-dual-nav .updates-view .update-history-badge {
+  color:var(--updates-history-ink)!important;background:var(--updates-history-bg)!important;
+}
+html[data-theme] .ozzie-dual-nav .updates-view :is(.update-area,.update-card time,.update-details h3,.console-metadata dt,.console-metadata dd,.updates-policy span,.updates-policy strong,.updates-version-pill) {
+  color:var(--read-ink)!important;font-size:.875rem!important;line-height:1.45;
+}
+html[data-theme] .ozzie-dual-nav .updates-view .updates-version-pill {
+  background:var(--read-soft)!important;border-color:var(--read-border)!important;
+}
+html[data-theme] .ozzie-dual-nav .updates-view :is(.update-details p,.update-details ul,.updates-policy p) {
+  color:var(--read-body)!important;font-size:1rem!important;line-height:1.55;
+}

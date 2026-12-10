@@ -10,6 +10,19 @@
   },
   "updates": [
     {
+      "id": "compact-viewport-reflow-20261211",
+      "date": "2026-12-11",
+      "area": "Workspace / Readability",
+      "audience": "all",
+      "title": "Compact Window Scaling and Readability",
+      "changed": "Process, Common Issue and Host support drawers now use a scroll-safe layout so their headers, call stages, tabs and final actions remain reachable in shorter windows. The Live Call Flow tracker uses explicit contrasting labels and returns to the page flow on short or narrow screens. Updates labels, including Admin only and Historical, use readable theme-specific contrast. Improved wrapping and scrolling for shared dialogs, reports, guide content, training and lead workspace controls. Added isolated Chromium regression coverage for desktop, short and mobile viewports. Existing procedures, permissions and data are unchanged.",
+      "checks": [
+        "Resize the browser vertically and horizontally; open all three guide drawer types.",
+        "Verify the current call stage, minimize/restore controls and final guide actions.",
+        "Inspect Updates badges in Day and Night Mode."
+      ]
+    },
+    {
       "id": "personal-lead-workspace-evidence-20261211",
       "date": "2026-12-11",
       "area": "Lead Workspace / Process Suggestions",

@@ -1,0 +1,32 @@
+name: Ozzie Viewport Browser Regression
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  viewport:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Install pinned browser test runner
+        run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx --no-install playwright install --with-deps chromium
+      - name: Test real app with isolated fixture at desktop, short and mobile viewports
+        run: |
+          npm exec vite -- --config tests/viewport/vite.config.mjs > /tmp/ozzie-viewport-vite.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          for i in {1..60}; do
+            if curl -fsS http://127.0.0.1:4179/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node tests/viewport/check.mjs
