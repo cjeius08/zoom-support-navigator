@@ -23,7 +23,7 @@ it('keeps workspace metadata and update history complete and newest-first', () =
   // Keep the newest announcements visible, while verifying the earlier
   // sequence and all previous records are still preserved.
   const splitAdminIds = new Set(['admin-invite-code-readability-20261211','agent-experience-lab-admin-20261210','weekly-pulse-admin-pilot-20261209','admin-feedback-inbox-20261208','admin-saved-notes-owner-labels-20261106','admin-signin-diagnostics-20261020','admin-session-controls-20261020','admin-feedback-context-routing-20260923','admin-feedback-screen-context','admin-security-hardening-20260918'])
-  const originalHistory = data.updates.filter(entry => !splitAdminIds.has(entry.id) && !['compact-viewport-reflow-20261211','personal-lead-workspace-evidence-20261211','workspace-readability-usability-20261210','lead-workspace-team-updates-20261211'].includes(entry.id))
+  const originalHistory = data.updates.filter(entry => !splitAdminIds.has(entry.id) && !['source-grounded-troubleshooting-20261211','compact-viewport-reflow-20261211','personal-lead-workspace-evidence-20261211','workspace-readability-usability-20261210','lead-workspace-team-updates-20261211'].includes(entry.id))
   const newReleases = [
     'private-feedback-messages-20261208',
     'dual-navigation-workspace-20261208',
