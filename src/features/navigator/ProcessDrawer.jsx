@@ -606,14 +606,14 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
                         </button>
                       ))}
 
-                      <p className="guide-device-hint">Choose the result of this action. Completing a step does not mean the caller’s original issue is resolved.</p>
+                      <p className="guide-device-hint">Choose the actual result. Completing a step does not mean the original issue is resolved. If the action cannot be performed, stop at the support boundary.</p>
                       <div className="guide-resolution-actions" aria-label="Step result">
                         <button type="button" className="guide-resolved" onClick={markResolved}>✓ Resolved / Done</button>
                         <button type="button" className="guide-not-resolved" onClick={() => markNotResolved()}>
                           {currentStepIndex < activeSteps.length - 1 ? "Not resolved → Next step" : "Not resolved → Next options"}
                         </button>
                         {currentStepIndex < activeSteps.length - 1 && <button type="button" onClick={() => markNotResolved("completed")}>Step completed → Continue</button>}
-                        <button type="button" onClick={stopAtBoundary}>Cannot continue / Stop at support boundary</button>
+                        <button type="button" onClick={stopAtBoundary}>Stop at support boundary</button>
                       </div>
 
                     </article>
