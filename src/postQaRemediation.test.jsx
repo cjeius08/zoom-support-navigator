@@ -57,7 +57,8 @@ describe('post-QA remediation gate', () => {
     const referralCalloutLines = guide.callouts
       .filter(callout => callout.kind === 'referral')
       .flatMap(callout => callout.lines)
-    expect(guide.referralDetails).not.toEqual(expect.arrayContaining(referralCalloutLines))
+    expect(guide.referralDetails.length + referralCalloutLines.length).toBeGreaterThan(0)
+    expect(guide.referralDetails.filter(line => referralCalloutLines.includes(line))).toEqual([])
   })
 
   it('keeps long call guides focused on one approved step at a time', async () => {
