@@ -23,7 +23,7 @@ const cuts = {
 }
 const boundary = 'Use the current Zoom Basic Support Boundaries, Decision Path & Referral Process. Stop if the next action requires locked account access, advanced device/network support, security changes, or a proceeding decision. Do not infer the cause or next contact from the symptom alone.'
 export function tier1Source(process){
- let text=process.text
+ let text=String(process.text || '')
  const sections=cuts[process.id]||[]
  for(const [start,end] of sections){
   const a=text.indexOf(start),z=text.indexOf(end,a+start.length)
@@ -40,9 +40,14 @@ export function tier1Source(process){
   if(a<0||z<=a)return {...process,text:'',scopeGap:true,scopeNotice:boundary}
   text=text.slice(0,a)+text.slice(z)
  }
+ if(process.id==='troubleshooting-when-you-cant-join-a-zoom-meeting'){
+  // The original source makes CleanZoom conditional; no program-specific
+  // authorization for this advanced removal is established in the supplied PDFs.
+  text=text.split('\n').filter(line=>!line.includes('CleanZoom')).join('\n')
+ }
  // Do not surface superseded referral scripts or generic quick flows from
  // mixed-scope documents. The original wording remains in Source Pages.
- if(sections.length||process.sourceDisclosure){
+ if(sections.length||(process.sourceDisclosure && process.id!=='zoom-basic-support-boundaries-decision-path-referral-process')){
   const stop=text.search(/\n(?:When to Stop and Refer for Additional Assistance|Quick Guide \/ Remember the Process|6\. Quick Guide \/ Remember the Process|Easy Troubleshooting Flow for Training)\b/i)
   if(stop>=0)text=text.slice(0,stop)
  }
