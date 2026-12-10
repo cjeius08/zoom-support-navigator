@@ -1,0 +1,65 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, expect, it, vi } from 'vitest'
+import { AgentPilot } from './AgentPilot'
+import { evaluateCaller,pilotSearchEvent,buildDraft,readPilot,SCENARIOS } from './pilotModel'
+import { AppShell } from '../shell/AppShell'
+import { findCommandPage,commandResults } from '../command/commandSearch'
+
+vi.mock('../../lib/callNotesApi',()=>({loadAllOwnCallNotes:vi.fn().mockResolvedValue([{id:'note-one',outcome:'Follow-Up Required',created_at:'2026-12-08T00:00:00Z'}])}))
+vi.mock('../../lib/adminApi',()=>({loadUsage:vi.fn().mockResolvedValue({profiles:[{id:'agent-a',role:'agent'},{id:'admin-a',role:'creator_admin'}],events:[{user_id:'agent-a',event_type:'process_open',process_id:'sample-guide'},{user_id:'admin-a',event_type:'process_open',process_id:'admin-guide'}]}),loadStorageGuardrail:vi.fn().mockResolvedValue({status:'safe',database_bytes:1048576,limit_bytes:524288000,checked_at:'2026-12-09T00:00:00Z'})}))
+const props=()=>({profile:{id:'admin-a',role:'creator_admin'},notifications:{unread:2},favorites:[{}],recentlyViewed:[],onNavigate:vi.fn(),onOpenResult:vi.fn(),onOpenRecent:vi.fn(),onOpenNote:vi.fn(),onOpenGuide:vi.fn(),onOpenSearch:vi.fn(),onOpenTour:vi.fn()})
+beforeEach(()=>sessionStorage.clear())
+it('uses the reviewed recording boundary and never persists the caller utterance',()=>{
+ expect(evaluateCaller('recording during breaks','Host').answer.id).toBe('recording-break-boundary')
+ expect(evaluateCaller('recording during breaks','Host').answer.confirmation).toMatch(/confirmation/)
+ const event=pilotSearchEvent(evaluateCaller('recording during breaks','Host'),'Host')
+ expect(event).toEqual({role:'Host',outcome:'verified',topic:'recording-break-boundary'})
+ expect(JSON.stringify(event)).not.toContain('recording during breaks')
+ expect(buildDraft({role:'Host',issue:'Microphone'})).toContain('Steps actually attempted: Not recorded')
+ expect(SCENARIOS).toHaveLength(3)
+})
+it('runs a search, shows real account counts, and separates pilot outcomes from existing guide activity',async()=>{
+ const user=userEvent.setup(),p=props()
+ render(<AgentPilot {...p}/>)
+ await user.type(screen.getByRole('textbox',{name:'Caller symptom'}),'reschedule hearing')
+ await user.click(screen.getByRole('button',{name:'Find approved guidance'}))
+ expect(screen.getByRole('heading',{name:'Hearing invitations & PMI'})).toBeVisible()
+ await user.click(screen.getByRole('button',{name:'Open source guide ↗'}))
+ expect(p.onOpenGuide).toHaveBeenCalledWith('scheduling')
+ await user.click(screen.getByRole('button',{name:'Search Insights'}))
+ expect(screen.getByText('Approved answer found · 1')).toBeVisible()
+ expect(JSON.stringify(readPilot('admin-a'))).not.toContain('reschedule hearing')
+ await user.click(screen.getByRole('button',{name:'Load live guide activity'}))
+ expect(await screen.findByText('1 recorded guide-open events')).toBeVisible()
+ expect(screen.queryByText(/admin-guide/)).not.toBeInTheDocument()
+ await user.click(screen.getByRole('button',{name:'My Workspace'}))
+ await user.click(screen.getByRole('button',{name:/Open follow-up 1/}))
+ expect(p.onOpenNote).toHaveBeenCalledWith('note-one')
+})
+it('plays the two-step simulation and records only a local rehearsal acknowledgment',async()=>{
+ const user=userEvent.setup()
+ render(<AgentPilot {...props()}/>)
+ await user.click(screen.getByRole('button',{name:'Practice Calls'}))
+ await user.click(screen.getByRole('button',{name:/Keep the assigned PMI/}))
+ await user.click(screen.getByRole('button',{name:'Respond'}))
+ await user.click(screen.getByRole('button',{name:/Continue conversation/}))
+ await user.click(screen.getByRole('button',{name:'The arbitrator'}))
+ await user.click(screen.getByRole('button',{name:'Respond'}))
+ expect(screen.getByText('Practice score: 2/2')).toBeVisible()
+ await user.click(screen.getByRole('button',{name:'Process Updates'}))
+ await user.click(screen.getByRole('button',{name:'I have read and understood (test)'}))
+ await waitFor(()=>expect(Object.keys(readPilot('admin-a').acks)).toHaveLength(1))
+ expect(readPilot('another-account').acks).toBeUndefined()
+})
+it('hides pilot navigation and global-search destinations from agents and leads',()=>{
+ const {rerender}=render(<AppShell profile={{username:'member',role:'agent',workspace_role:'member'}}/>)
+ expect(screen.queryByRole('button',{name:'Agent Experience Lab'})).not.toBeInTheDocument()
+ rerender(<AppShell profile={{username:'lead',role:'agent',workspace_role:'lead'}}/>)
+ expect(screen.queryByRole('button',{name:'Agent Experience Lab'})).not.toBeInTheDocument()
+ rerender(<AppShell profile={{username:'admin',role:'creator_admin'}}/>)
+ expect(screen.getByRole('button',{name:'Agent Experience Lab'})).toBeVisible()
+ expect(findCommandPage('agent_pilot',false)).toBeNull()
+ expect(findCommandPage('agent_pilot',true)?.id).toBe('agent_pilot')
+ expect(commandResults('Agent Experience Lab',{isAdmin:false}).some(x=>x.id==='agent_pilot')).toBe(false)
+})
