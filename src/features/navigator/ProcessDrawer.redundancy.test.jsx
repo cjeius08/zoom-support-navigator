@@ -60,9 +60,9 @@ it('shows only the selected device path for Bluetooth and keeps other-device ste
   expect(within(dialog).getByText('Connect the Headphones and Join the Meeting')).toBeInTheDocument()
   expect(within(dialog).queryByText('Join with Computer Audio')).not.toBeInTheDocument()
 
-  const pathSelect = within(dialog).getByLabelText(/What are you trying to do/i)
-  const optionText = [...pathSelect.options].map(option => option.textContent)
-  expect(optionText.some(text => /Zoom-Certified Native Bluetooth Headset/i.test(text))).toBe(false)
+  // Only one eligible Android route remains, so a selector is unnecessary.
+  expect(within(dialog).queryByLabelText(/What are you trying to do/i)).not.toBeInTheDocument()
+  expect(within(dialog).queryByText(/Zoom-Certified Native Bluetooth Headset/i)).not.toBeInTheDocument()
 })
 
 it('after the last unresolved step, offers documented next routes instead of guessing another fix', async () => {
@@ -87,7 +87,7 @@ it('after the last unresolved step, offers documented next routes instead of gue
   render(<ProcessDrawer process={process} onClose={() => {}} onOpenRoute={() => {}} />)
   await user.click(screen.getByRole('button', { name: /Not resolved.*Next options/i }))
 
-  expect(screen.getByText(/Choose the closest next approved path/i)).toBeInTheDocument()
+  expect(screen.getByText(/Check whether a documented next path or referral condition actually applies/i)).toBeInTheDocument()
   expect(screen.getByText(/Ozzie will not guess a fix/i)).toBeInTheDocument()
   expect(screen.getAllByRole('button').some(button => /can.?t hear|hear me/i.test(button.textContent || ''))).toBe(true)
 })
@@ -99,8 +99,8 @@ it('shows an explicit coverage gap instead of desktop steps when a selected mobi
   render(<ProcessDrawer process={process} initialDevice="iPhone" onClose={() => {}} />)
   const dialog = screen.getByRole('dialog')
 
-  expect(within(dialog).getByText(/No device-specific steps are approved here for iOS/i)).toBeInTheDocument()
-  expect(within(dialog).getByText(/Another platform’s instructions will not be substituted/i)).toBeInTheDocument()
+  expect(within(dialog).getByText(/No supported guided steps are available here for iOS/i)).toBeInTheDocument()
+  expect(within(dialog).getByText(/will not substitute another platform’s instructions or invent a missing step/i)).toBeInTheDocument()
   expect(within(dialog).queryByText(/Open Meetings & Webinars/i)).not.toBeInTheDocument()
   expect(within(dialog).getByRole('button', { name: /Copy Current Path/i })).toBeDisabled()
 })
@@ -203,6 +203,8 @@ it('shows the referral boundary instead of unrelated routes when no curated next
     images: [],
     text: [
       'Applies To: Windows',
+      'Enable Meeting and Webinar Transfer - Account Administrators',
+      'Administrator-only prerequisite.',
       'Process / Step-by-Step Guide',
       '1. Try the approved transfer',
       'Follow the documented transfer action.',
