@@ -5,6 +5,7 @@ import { DashboardWelcome } from './DashboardWelcome'
 it('shows the five newest member announcements and opens their full release notes', () => {
   const onOpenUpdates = vi.fn()
   render(<DashboardWelcome isAdmin={false} onOpenUpdates={onOpenUpdates} />)
+  expect(screen.queryByRole('heading', { name: 'Clearer Team Member Invite Codes' })).not.toBeInTheDocument()
 
   expect(screen.getByRole('heading', { name: 'Lead Workspace and Team Updates' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Workspace Readability and Usability Improvements' })).toBeInTheDocument()
@@ -42,6 +43,7 @@ it('uses a compact announcement banner instead of duplicate quick access cards',
 
 it('shows the newest admin-only pilots in the administrator banner', () => {
   render(<DashboardWelcome isAdmin />)
+  expect(screen.getByRole('heading', { name: 'Clearer Team Member Invite Codes' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Lead Workspace and Team Updates' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Workspace Readability and Usability Improvements' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Agent Experience Lab — Admin Workflow Pilot' })).toBeInTheDocument()
