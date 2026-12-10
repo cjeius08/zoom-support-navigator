@@ -24,7 +24,18 @@ try{
    const nav=page.locator('nav[aria-label="Primary navigation"]')
    if(await nav.getAttribute('aria-hidden')==='true')await page.locator('.menu-toggle').click()
    const button=nav.locator('button[aria-label="'+label+'"]')
-   await button.evaluate(el=>{const d=el.closest('details');if(d)d.open=true})
+   // Open the menu through the same user interaction as production; directly
+   // assigning details.open can race with the pending hover-close timer.
+   const dropdown=button.locator('xpath=ancestor::details[1]')
+   if(await dropdown.count()){
+    const summary=dropdown.locator('summary')
+    if(viewport.width<=800){
+     if(await dropdown.getAttribute('open')===null)await summary.click()
+    }else{
+     await summary.hover()
+    }
+    await dropdown.locator('xpath=self::details[@open]').waitFor({state:'visible'})
+   }
    await button.click()
    await page.locator('.ozzie-dual-nav[data-view="'+id+'"]').waitFor()
    const main=page.locator('#workspace-content')
