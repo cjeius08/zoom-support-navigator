@@ -154,6 +154,7 @@ export function AppShell({ profile, children, onLogout, onAvatarChange, onPasswo
   const profileDialogRef = useRef(null)
   const menuToggleRef = useRef(null)
   const isAdmin = profile.role === 'creator_admin'
+  const canLead = isAdmin || (profile.role === 'agent' && profile.workspace_role === 'lead')
   const accountRoleLabel = isAdmin ? 'Admin' : profile.workspace_role === 'lead' ? 'Lead' : 'Member'
   const style = {
     '--ozzie-minimized-tool-space': `${Object.values(liveTools).filter(state => state === 'minimized').length * 4.25}rem`,
@@ -359,6 +360,8 @@ export function AppShell({ profile, children, onLogout, onAvatarChange, onPasswo
         <button type="button" className={`topnav-link ${currentView === 'my_saved_notes' ? 'active' : ''}`} aria-label="Open personal saved notes" aria-current={currentView === 'my_saved_notes' ? 'page' : undefined} onClick={event => { finishNav(event); onOpenMySavedNotes('') }}><Icon type="notes"/>Saved Notes</button>
 
         <button type="button" className={`topnav-link ${currentView === 'notifications' ? 'active' : ''}`} aria-label="Open notifications" aria-current={currentView === 'notifications' ? 'page' : undefined} onClick={event => navigateFromHeader(event, 'notifications')}><HeaderIcon type="bell"/>Notifications{notificationCount > 0 ? ` (${notificationCount})` : ''}</button>
+        {canLead && <button type="button" className={`topnav-link ${currentView === 'lead_workspace' ? 'active' : ''}`} aria-label="Open Lead Workspace" aria-current={currentView === 'lead_workspace' ? 'page' : undefined} onClick={event => navigateFromHeader(event, 'lead_workspace')}><Icon type="team"/>Lead Workspace</button>}
+        <button type="button" className={`topnav-link ${currentView === 'team_updates' ? 'active' : ''}`} aria-label="Open Team Updates" aria-current={currentView === 'team_updates' ? 'page' : undefined} onClick={event => navigateFromHeader(event, 'team_updates')}><HeaderIcon type="updates"/>Team Updates</button>
         {isAdmin && <button type="button" className={`topnav-link ${currentView === 'weekly_pulse' ? 'active' : ''}`} aria-label="Weekly Pulse admin pilot" aria-current={currentView === 'weekly_pulse' ? 'page' : undefined} onClick={event => navigateFromHeader(event, 'weekly_pulse')}><HeaderIcon type="readiness"/>Weekly Pulse</button>}
         {isAdmin && <button type="button" className={`topnav-link ${currentView === 'agent_pilot' ? 'active' : ''}`} aria-label="Agent Experience Lab" aria-current={currentView === 'agent_pilot' ? 'page' : undefined} onClick={event => navigateFromHeader(event, 'agent_pilot')}><HeaderIcon type="admin"/>Agent Experience Lab</button>}
         <div className="ozzie-side-group-label">Workspaces</div>
