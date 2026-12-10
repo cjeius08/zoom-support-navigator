@@ -97,7 +97,7 @@ export function ProcessDocuments({ initialDocumentId = null, onTrackEvent, onRep
           />
         </figure>)}
         {!selected.images?.length && selected.sourceText && <article className="process-document-page process-document-text-page">
-          <p><strong>{selected.sourceType === 'redacted-transcription' ? 'Agent reference source text (restricted contact withheld)' : 'Complete approved source text'}</strong> — {selected.sourceType === 'redacted-transcription' ? 'The operational content is retained; one confidential contact is intentionally redacted. Original Word page layout is not reproduced.' : 'the original document wording is preserved. Page layout and branding are not reproduced in this text view.'}</p>
+          <p><strong>{selected.sourceType === 'redacted-transcription' ? 'Agent reference source text (restricted contact withheld)' : 'Complete approved source text'}</strong> — {selected.sourceType === 'redacted-transcription' ? 'The operational content is retained; one confidential contact is intentionally redacted. Original document page layout is not reproduced.' : 'the original document wording is preserved. Page layout and branding are not reproduced in this text view.'}</p>
           <div className="process-document-transcription">{selected.sourceText}</div>
         </article>}
       </div>
