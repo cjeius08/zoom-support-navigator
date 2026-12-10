@@ -10,6 +10,19 @@
   },
   "updates": [
     {
+      "id": "source-grounded-troubleshooting-20261211",
+      "date": "2026-12-11",
+      "area": "Support Workspace / Process Accuracy",
+      "audience": "all",
+      "title": "Source-grounded Troubleshooting and Referrals",
+      "changed": "The current supplied Tier 1 support-boundary PDF replaces the obsolete embedded referral copy. Guided call actions are separated from mixed-scope original reference material. Unconfirmed Host failures no longer automatically diagnose account, permission or Zoom product issues. Select a documented referral only when its condition matches the actual findings. Agents can stop at the support boundary without recording uncompleted troubleshooting. Original reference material remains available with scope notes; the restricted internal contact is withheld.",
+      "checks": [
+        "Confirm the actual symptom and device before following a guide.",
+        "Verify the documented referral condition before selecting a next action.",
+        "Stop at a support boundary and inspect the factual documentation preview."
+      ]
+    },
+    {
       "id": "compact-viewport-reflow-20261211",
       "date": "2026-12-11",
       "area": "Workspace / Readability",
