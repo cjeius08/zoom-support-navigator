@@ -453,7 +453,7 @@ export const HOST_ROADBLOCKS = [
     trigger: 'The link, Meeting ID, passcode, date, or time needs independent verification, creation, or modification.',
     agentBoundary: 'Review only the information the arbitrator already received. Do not create, modify, or independently validate proceeding details.',
     nextAction: 'Ask whether the arbitrator has reached out to the credential contact in the welcome email from kipsflexmassarbs@ogletreedeakins.com. If further help is needed verifying the link, passcode, date, or time, submit an Alaga escalation.',
-    script: 'We can review the details you received, but we cannot independently change or confirm proceeding details. Have you already reached out to the contact from where you received your credentials? If you need further assistance verifying the link, passcode, date, or time, I can submit an escalation for our team to look into this.',
+    script: 'We can review the details you received, but we cannot independently change or confirm proceeding details. Have you already reached out to the contact from where you received your credentials? If not, please reach out to them first. If you need further assistance verifying the link, passcode, date, or time, I can submit an escalation for our team to look into this.',
     documentationSummary: 'Reviewed the meeting details already provided to the arbitrator; independent verification or modification remained outside Tier 1 scope.',
   },
   {
@@ -532,7 +532,7 @@ export const HOST_ROADBLOCKS = [
     searchPhrases: ['privacy', 'confidentiality', 'recording policy', 'can i record', 'stop recording', 'ai feature', 'proceeding policy'],
     trigger: 'The question asks for interpretation or authorization of privacy, confidentiality, recording, AI-feature, or other proceeding policy.',
     agentBoundary: 'Explain Zoom controls only. Do not interpret or authorize policy/legal requirements.',
-    nextAction: 'Direct the arbitrator to the designated proceeding contact or follow the approved escalation process.',
+    nextAction: 'Direct the arbitrator to the designated proceeding contact. Follow the approved Leads/POC escalation process when required.',
     script: 'We can explain Zoom controls, but cannot interpret privacy, recording, confidentiality, or proceeding rules.',
     documentationSummary: 'The question required policy interpretation or authorization outside Tier 1 Zoom support.',
   },
