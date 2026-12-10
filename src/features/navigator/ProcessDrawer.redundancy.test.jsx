@@ -379,3 +379,24 @@ it('uses the originating Common Issue to narrow possible roadblocks after Proces
   expect(within(roadblocks).getByText(/Screen sharing may be limited by the current meeting-level host sharing permission/i)).toBeInTheDocument()
   expect(within(roadblocks).getByText(/Ozzie does not select a roadblock automatically/i)).toBeInTheDocument()
 })
+
+it('distinguishes completing a procedure from resolving the issue and removes stale results on Back', async () => {
+  const user = userEvent.setup()
+  const process = {
+    id: 'step-completion-test',
+    title: 'Approved test procedure',
+    category: 'audio',
+    purpose: 'Test intermediate completion.',
+    text: ['Process / Step-by-Step Guide', '1. Open audio settings', 'Open the approved settings.', '2. Confirm the result', 'Check the result.'].join('\n'),
+    images: [], visualReferences: [],
+  }
+  render(<ProcessDrawer process={process} onClose={() => {}} />)
+  await user.click(screen.getByRole('button', { name: /Step completed.*Continue/i }))
+  expect(screen.getByText('Confirm the result', { exact: true })).toBeInTheDocument()
+  expect(screen.queryByText(/Stop here — no extra troubleshooting/i)).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: /Back to previous troubleshooting step/i }))
+  await user.click(screen.getByRole('button', { name: /Stop at support boundary/i }))
+  await user.click(screen.getByRole('button', { name: 'Preview documentation' }))
+  const preview = screen.getByLabelText('Documentation handoff preview')
+  expect(within(preview).queryByText(/Open audio settings — Step completed/i)).not.toBeInTheDocument()
+})
