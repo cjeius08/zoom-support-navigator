@@ -78,3 +78,13 @@ it('does not produce a documentation handoff while troubleshooting is still acti
     outcome: 'active',
   })).toBeNull()
 })
+
+it('records an intermediate completion without claiming resolution or an unperformed final step', () => {
+  const preview = buildGuidedDocumentationPreview({
+    process, steps, currentStepIndex: 1, outcome: 'stopped', stepResults: { 0: 'completed' },
+  })
+  expect(preview.stepsResult).toContain('Check the selected speaker — Step completed')
+  expect(preview.stepsResult).not.toContain('Run Test Speaker')
+  expect(preview.outcome).toBe('')
+  expect(preview.meta.attemptedStepCount).toBe(1)
+})
