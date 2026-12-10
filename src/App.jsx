@@ -15,6 +15,8 @@ import { SavedNotesPage } from './features/admin/SavedNotesPage'
 import { MySavedNotesPage } from './features/notes/MySavedNotesPage'
 import { TrainingResources } from './features/training/TrainingResources'
 import { FeedbackPage } from './features/feedback/FeedbackPage'
+import { LeadWorkspace } from './features/lead/LeadWorkspace'
+import { canOverseeTeam } from './features/lead/teamApi'
 import { AgentPilot } from './features/agentPilot/AgentPilot'
 import { clearAgentPilot } from './features/agentPilot/pilotModel'
 import { WeeklyPulse } from './features/weeklyPulse/WeeklyPulse'
@@ -234,7 +236,8 @@ export default function App() {
   }
 
   function navigate(nextView) {
-    if (['weekly_pulse','agent_pilot'].includes(nextView) && profile?.role !== 'creator_admin') return
+    if (['weekly_pulse','agent_pilot','admin','team','usage','avatar_library','saved_notes','feedback_queue'].includes(nextView) && profile?.role !== 'creator_admin') return
+    if (nextView === 'lead_workspace' && !canOverseeTeam(profile)) return
     setFeedbackTarget(null)
     setCommandLaunch(null)
     const resetsTraining = nextView === 'training' && (trainingVideoId || trainingTarget)
@@ -683,6 +686,10 @@ export default function App() {
           ? <TrainingResources initialVideoId={trainingVideoId} initialTarget={trainingTarget} onReportContextChange={updateReportContext} trackEvent={trackEvent}/>
           : view === 'updates'
             ? <UpdatesView initialEntryId={updateTarget} isAdmin={profile.role === 'creator_admin'}/>
+            : view === 'lead_workspace'
+              ? (canOverseeTeam(profile) ? <LeadWorkspace key={profile.id+'-lead'} profile={profile}/> : <p>Page unavailable.</p>)
+            : view === 'team_updates'
+              ? <LeadWorkspace key={profile.id+'-updates'} profile={profile} memberView/>
             : view === 'agent_pilot'
               ? (profile.role === 'creator_admin' ? <AgentPilot key={profile.id} profile={profile} notifications={notifications} favorites={favorites} recentlyViewed={recentlyViewed} onNavigate={navigate} onOpenResult={selectCommandResult} onOpenRecent={item => item.itemType === 'process' ? openFavoriteProcess(item.itemId) : openFavoriteCommonIssue(item.itemId)} onOpenNote={openMySavedNotes} onOpenGuide={section => { navigate('flex_hub'); setHubSection(section); setHubTab('processes'); setHubSearchItem(null) }} onOpenSearch={() => setCommandOpen(true)} onOpenTour={replayOzzieIntro}/> : <p>Page unavailable.</p>)
             : view === 'weekly_pulse'
@@ -692,15 +699,15 @@ export default function App() {
             : view === 'feedback'
               ? <FeedbackPage initialTarget={feedbackTarget} onSubmit={payload => submitFeedback(payload, profile.id)} onCancel={navigationHistory.length ? goBack : ()=>navigate('navigator')}/>
               : view === 'admin'
-                ? <AdminHome onNavigate={navigate} avatars={avatarLibrary}/>
+                ? (profile.role === 'creator_admin' ? <AdminHome onNavigate={navigate} avatars={avatarLibrary}/> : <p>Page unavailable.</p>)
                 : view === 'avatar_library'
                   ? <AvatarLibraryManagement isAdmin={profile.role === 'creator_admin'} onChanged={refreshAvatarLibrary}/>
                 : view === 'team'
-                  ? <TeamManagement avatars={avatarLibrary}/>
+                  ? (profile.role === 'creator_admin' ? <TeamManagement avatars={avatarLibrary}/> : <p>Page unavailable.</p>)
                   : view === 'usage'
-                    ? <UsageAnalytics onOpenSavedNotes={openSavedNotes}/>
+                    ? (profile.role === 'creator_admin' ? <UsageAnalytics onOpenSavedNotes={openSavedNotes}/> : <p>Page unavailable.</p>)
                     : view === 'saved_notes'
-                      ? <SavedNotesPage initialUserId={savedNotesUserId}/>
+                      ? (profile.role === 'creator_admin' ? <SavedNotesPage initialUserId={savedNotesUserId}/> : <p>Page unavailable.</p>)
                       : view === 'my_saved_notes'
                         ? <MySavedNotesPage initialNoteId={mySavedNoteId} ownerName={profile.username}/>
                         : profile.role === 'creator_admin' ? <FeedbackQueue initialTarget={feedbackTarget} onOpenPage={openFeedbackTarget}/> : <p>Page unavailable.</p>
