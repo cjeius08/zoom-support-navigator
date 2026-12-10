@@ -257,6 +257,13 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
     });
   }
 
+  function stopAtBoundary() {
+    rememberTroubleshootingState();
+    setDocumentationPreviewOpen(false);
+    setDocumentationAdded(false);
+    setOutcome("stopped");
+  }
+
   function markResolved() {
     rememberTroubleshootingState();
     setDocumentationPreviewOpen(false);
@@ -476,11 +483,11 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
                     </div>
                   )}
 
-                  {currentStepIndex === 0 && outcome === "active" && guide.whatToAsk.length > 0 && (
+                  {currentStepIndex === 0 && outcome === "active" && guide.whatToAsk.some(question => question.origin === "source") && (
                     <details className="approved-details what-to-ask-details">
                       <summary>Questions that may change the path</summary>
                       <ul>
-                        {guide.whatToAsk.map((question, index) => (
+                        {guide.whatToAsk.filter(question => question.origin === "source").map((question, index) => (
                           <li key={index}>{question.text}</li>
                         ))}
                       </ul>
@@ -497,8 +504,8 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
                   {outcome === "active" && noApprovedDevicePath && (
                     <section className="guide-coverage-gap" role="status">
                       <p className="eyebrow">Approved guide coverage gap</p>
-                      <h3>No device-specific steps are approved here for {PLATFORM_LABELS[selectedPlatform] || selectedPlatform}.</h3>
-                      <p>The Process Document may mention this platform in scope, but Ozzie did not find a supported step-by-step path for it. Another platform’s instructions will not be substituted.</p>
+                      <h3>No supported guided steps are available here{selectedPlatform ? ` for ${PLATFORM_LABELS[selectedPlatform] || selectedPlatform}` : ""}.</h3>
+                      <p>Consult the original process and approved Tier 1 boundary. Ozzie will not substitute another platform’s instructions or invent a missing step.</p>
                       <div>
                         <button type="button" onClick={() => setTab("full")}>Open Full Process</button>
                         <button type="button" onClick={() => setTab("source")}>Open Source Pages</button>
@@ -593,6 +600,7 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
                         <button type="button" className="guide-not-resolved" onClick={markNotResolved}>
                           {currentStepIndex < activeSteps.length - 1 ? "Not resolved → Next step" : "Not resolved → Next options"}
                         </button>
+                        <button type="button" onClick={stopAtBoundary}>Stop at support boundary</button>
                       </div>
 
                     </article>
@@ -615,16 +623,16 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
                     </section>
                   )}
 
-                  {outcome === "exhausted" && (
+                  {["exhausted", "stopped"].includes(outcome) && (
                     <section className="guide-resolution-state unresolved" role="status">
                       <span>→</span>
                       <div>
-                        <p className="eyebrow">Still not resolved</p>
+                        <p className="eyebrow">{outcome === "stopped" ? "Stopped at support boundary" : "Still not resolved"}</p>
                         <h3>Check whether a documented next path or referral condition actually applies.</h3>
                         <p>Ozzie will not guess a fix. Continue only with another documented route or the approved referral boundary.</p>
                         <p>Other paths in this document describe separate goals, not automatic next troubleshooting steps.</p>
 
-                        {approvedEndPaths.length > 0 ? (
+                        {outcome !== "stopped" && approvedEndPaths.length > 0 ? (
                           <section className="guide-endpath-group" aria-label="Next approved symptom routes">
                             <p className="eyebrow">Only if the symptom now matches</p>
                             <div className="guide-next-options">
