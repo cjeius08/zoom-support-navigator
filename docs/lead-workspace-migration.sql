@@ -53,7 +53,7 @@ create unique index zoom_team_publish_once on public.zoom_team_operations(record
 create policy "team operation read" on public.zoom_team_operations for select to authenticated using (
  (select private.zoom_has_valid_access()) and (
  (select private.zoom_is_creator_admin()) or
- actor_id=(select auth.uid()) or
+ (actor_id=(select auth.uid()) and (kind in ('suggestion','coaching_ack') or (select private.zoom_can_oversee_team()))) or
  (kind='announcement_published' and (subject_id is null or subject_id=(select auth.uid()))) or
  (kind in ('coaching','coaching_ack','followup','suggestion_review') and subject_id=(select auth.uid())) or
  ((select private.zoom_can_oversee_team()) and kind in ('followup','feedback_review','note_review','announcement_published'))
