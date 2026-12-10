@@ -9,6 +9,7 @@ const ROLE_CHOICES = [
 
 export function CommandCenter({
   isAdmin = false,
+  isLead = false,
   initialRole = 'Host',
   onClose = () => {},
   onSelect = () => {},
@@ -19,7 +20,7 @@ export function CommandCenter({
   const dialogRef = useRef(null)
   const inputRef = useRef(null)
   const listId = useId()
-  const results = useMemo(() => commandResults(query, { role, isAdmin }), [query, role, isAdmin])
+  const results = useMemo(() => commandResults(query, { role, isAdmin, isLead }), [query, role, isAdmin, isLead])
   useDialogFocus(dialogRef, true, onClose)
 
   useEffect(() => { inputRef.current?.focus() }, [])
