@@ -182,6 +182,7 @@ export const HOST_GUIDED_ROUTES = [
         id: 'control-name',
         prompt: 'Which host control is missing or unavailable?',
         captureAs: 'requestedControl',
+        next: 'locate-toolbar',
       },
     ],
     steps: [
@@ -827,6 +828,7 @@ export function validateHostGuidedRoutes() {
       }
     }
     for (const gate of route.confirmBeforeProceeding || []) {
+      if (gate.next) validateBranch({ next: gate.next })
       for (const branch of [gate.yes, gate.no, gate.unsure].filter(Boolean)) validateBranch(branch)
       for (const branch of Object.values(gate.optionBranches || {})) validateBranch(branch)
     }
