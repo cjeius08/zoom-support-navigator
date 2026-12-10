@@ -122,3 +122,23 @@ it('does not diagnose account permissions when a requested host control remains 
   expect(screen.getByText('No referral condition has been confirmed.')).toBeInTheDocument()
   expect(screen.queryByText('Tier 1 roadblock')).not.toBeInTheDocument()
 })
+
+it('does not record an unperformed Host step or auto-select a referral when verification is unavailable', async () => {
+  const user = userEvent.setup()
+  const onAddToDocumentation = vi.fn()
+  const route = HOST_GUIDED_ROUTES.find(item => item.id === 'host-audio-guided')
+  render(<HostSupportDrawer route={route} initialDevice="Windows" onClose={() => {}} onAddToDocumentation={onAddToDocumentation} />)
+  await user.click(screen.getByRole('button', { name: 'Others cannot hear the arbitrator' }))
+  await user.click(screen.getByRole('button', { name: 'Built-in microphone/speaker' }))
+  await user.click(screen.getByRole('button', { name: 'Yes', exact: true }))
+  await user.click(screen.getByRole('button', { name: 'Cannot perform / verify this step' }))
+  expect(screen.getByText('No referral condition has been confirmed.')).toBeInTheDocument()
+  const relevant = screen.getByLabelText('Relevant documented conditions')
+  expect(within(relevant).getByText(/not recognized by the device itself/i)).toBeInTheDocument()
+  expect(within(relevant).queryByText(/Proceeding continuation/i)).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Document unresolved issue' }))
+  const note = onAddToDocumentation.mock.calls[0][0]
+  expect(note.stepsResult).not.toContain('Troubleshooting performed:')
+  expect(note.outcome).toBe('')
+  expect(note.resolutionNextSteps).toMatch(/no referral condition has been confirmed/i)
+})
