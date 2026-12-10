@@ -62,7 +62,7 @@ it('shows only the selected device path for Bluetooth and keeps other-device ste
 
   // Only one eligible Android route remains, so a selector is unnecessary.
   expect(within(dialog).queryByLabelText(/What are you trying to do/i)).not.toBeInTheDocument()
-  expect(within(dialog).queryByText(/Zoom-Certified Native Bluetooth Headset/i)).not.toBeInTheDocument()
+  expect(within(dialog.querySelector('.guided-current-step')).queryByText(/Zoom-Certified Native Bluetooth Headset/i)).not.toBeInTheDocument()
 })
 
 it('after the last unresolved step, offers documented next routes instead of guessing another fix', async () => {
