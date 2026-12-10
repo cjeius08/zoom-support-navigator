@@ -19,6 +19,7 @@ export function buildGuidedDocumentationPreview({
   steps = [],
   currentStepIndex = 0,
   outcome = 'active',
+  stepResults = {},
 } = {}) {
   if (!process || !['resolved', 'exhausted', 'stopped'].includes(outcome)) return null
 
@@ -29,7 +30,7 @@ export function buildGuidedDocumentationPreview({
   if (!attemptedSteps.length && outcome !== 'stopped') return null
 
   const stepLines = attemptedSteps.map((step, index) => {
-    const result = stepResultLabel(index, currentStepIndex, outcome)
+    const result = stepResults[index] === 'completed' ? 'Step completed — original issue not yet confirmed resolved' : stepResultLabel(index, currentStepIndex, outcome)
     return `${index + 1}. ${step.title} — ${result}`
   })
 
