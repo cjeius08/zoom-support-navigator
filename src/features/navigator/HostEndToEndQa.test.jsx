@@ -65,7 +65,7 @@ it('runs a Host audio call end to end and hands the resolved path into the exist
   await user.click(within(dialog).getByRole('button', { name: 'Yes' }))
 
   expect(within(dialog).getByText(/In Zoom Settings > Audio/i)).toBeInTheDocument()
-  expect(within(dialog).getByText(/Can the arbitrator hear the test\/output/i)).toBeInTheDocument()
+  expect(within(dialog).getByText(/Can the arbitrator hear the test\/output.*original reported audio issue been resolved/i)).toBeInTheDocument()
 
   await user.click(within(dialog).getByRole('button', { name: 'Yes / confirmed' }))
   expect(within(dialog).getByText(/Resolved within Tier 1/i)).toBeInTheDocument()
@@ -76,7 +76,7 @@ it('runs a Host audio call end to end and hands the resolved path into the exist
   expect(within(dock).getByLabelText(/Exact issue/i)).toHaveValue('Host microphone, speaker, or headset problem')
   expect(within(dock).getByLabelText(/Steps attempted \+ result/i).value).toMatch(/Confirmed before proceeding/i)
   expect(within(dock).getByLabelText(/Steps attempted \+ result/i).value).toMatch(/In Zoom Settings > Audio/i)
-  expect(within(dock).getByLabelText(/Resolution \/ next steps/i).value).toMatch(/verified audio operation/i)
+  expect(within(dock).getByLabelText(/Resolution \/ next steps/i).value).toMatch(/Caller confirmed the requested result/i)
   expect(within(dock).getByRole('button', { name: 'Resolved' })).toHaveAttribute('aria-pressed', 'true')
   expect(within(dock).getByText(/Guided troubleshooting added to this draft/i)).toBeInTheDocument()
 })
@@ -105,7 +105,7 @@ it('captures a mid-troubleshooting meeting-details roadblock and its approved ne
   const dock = await waitFor(() => documentationDock())
   expect(within(dock).getByLabelText(/Exact issue/i)).toHaveValue('Meeting link, ID, or passcode is not working')
   expect(within(dock).getByLabelText(/Steps attempted \+ result/i).value).toMatch(/Invalid Meeting ID/i)
-  expect(within(dock).getByLabelText(/Steps attempted \+ result/i).value).toMatch(/Not resolved/i)
+  expect(within(dock).getByLabelText(/Steps attempted \+ result/i).value).toMatch(/No — /i)
   expect(within(dock).getByLabelText(/Resolution \/ next steps/i).value).toMatch(/submit an Alaga escalation/i)
   expect(within(dock).getByRole('button', { name: 'Not Resolved | Escalated' })).toHaveAttribute('aria-pressed', 'false')
 })
