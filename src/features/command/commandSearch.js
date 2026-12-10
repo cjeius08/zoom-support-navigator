@@ -19,6 +19,7 @@ const PAGES = [
   { id: 'updates', title: 'What’s New / Updates', description: 'Recent Ozzie improvements', keywords: 'changes announcements release' },
   { id: 'notifications', title: 'Notifications', description: 'Unread feedback replies and private messages', keywords: 'notifications bell inbox unread' },
   { id: 'feedback', title: 'Submit Feedback', description: 'Report a problem or suggest an improvement', keywords: 'bug issue report' },
+  { id: 'agent_pilot', title: 'Agent Experience Lab', description: 'Admin-only agent workflow pilot', adminOnly: true, keywords: 'assistant practice call search insights process acknowledgment productivity workspace' },
   { id: 'weekly_pulse', title: 'Weekly Pulse', description: 'Five-question admin practice pilot', adminOnly: true, keywords: 'weekly pulse quiz knowledge challenge' },
   { id: 'admin', title: 'Admin Home', description: 'Workspace administration', adminOnly: true, keywords: 'manage admin' },
   { id: 'team', title: 'Team Management', description: 'User roles and account management', adminOnly: true, keywords: 'users leads agents access' },

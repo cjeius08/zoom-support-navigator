@@ -15,6 +15,8 @@ import { SavedNotesPage } from './features/admin/SavedNotesPage'
 import { MySavedNotesPage } from './features/notes/MySavedNotesPage'
 import { TrainingResources } from './features/training/TrainingResources'
 import { FeedbackPage } from './features/feedback/FeedbackPage'
+import { AgentPilot } from './features/agentPilot/AgentPilot'
+import { clearAgentPilot } from './features/agentPilot/pilotModel'
 import { WeeklyPulse } from './features/weeklyPulse/WeeklyPulse'
 import { clearPilot } from './features/weeklyPulse/pilotQuestions'
 import { NotificationsPage } from './features/notifications/NotificationsPage'
@@ -232,7 +234,7 @@ export default function App() {
   }
 
   function navigate(nextView) {
-    if (nextView === 'weekly_pulse' && profile?.role !== 'creator_admin') return
+    if (['weekly_pulse','agent_pilot'].includes(nextView) && profile?.role !== 'creator_admin') return
     setFeedbackTarget(null)
     setCommandLaunch(null)
     const resetsTraining = nextView === 'training' && (trainingVideoId || trainingTarget)
@@ -681,6 +683,8 @@ export default function App() {
           ? <TrainingResources initialVideoId={trainingVideoId} initialTarget={trainingTarget} onReportContextChange={updateReportContext} trackEvent={trackEvent}/>
           : view === 'updates'
             ? <UpdatesView initialEntryId={updateTarget} isAdmin={profile.role === 'creator_admin'}/>
+            : view === 'agent_pilot'
+              ? (profile.role === 'creator_admin' ? <AgentPilot key={profile.id} profile={profile} notifications={notifications} favorites={favorites} recentlyViewed={recentlyViewed} onNavigate={navigate} onOpenResult={selectCommandResult} onOpenRecent={item => item.itemType === 'process' ? openFavoriteProcess(item.itemId) : openFavoriteCommonIssue(item.itemId)} onOpenNote={openMySavedNotes} onOpenGuide={section => { navigate('flex_hub'); setHubSection(section); setHubTab('processes'); setHubSearchItem(null) }} onOpenSearch={() => setCommandOpen(true)} onOpenTour={replayOzzieIntro}/> : <p>Page unavailable.</p>)
             : view === 'weekly_pulse'
               ? (profile.role === 'creator_admin' ? <WeeklyPulse userId={profile.id} onExplore={() => navigate('navigator')} onOpenGuide={section => { navigate('flex_hub'); setHubSection(section); setHubTab('processes'); setHubSearchItem(null) }}/> : <p>Page unavailable.</p>)
             : view === 'notifications'
@@ -728,7 +732,7 @@ export default function App() {
         onAvatarChange={async avatarId=>{await updateOwnAvatar(avatarId);setProfile(current=>({...current,avatar_id:avatarId}))}}
         onMeetOzzie={replayOzzieIntro}
         canMeetOzzie
-        onLogout={async()=>{clearPilot(profile.id);setFeedbackTarget(null);clearCallRecovery();await signOut();setProfile(null);setNavigationHistory([]);setOzzieIntroOpen(false);setOzzieIntroReplay(false)}}
+        onLogout={async()=>{clearAgentPilot(profile.id);clearPilot(profile.id);setFeedbackTarget(null);clearCallRecovery();await signOut();setProfile(null);setNavigationHistory([]);setOzzieIntroOpen(false);setOzzieIntroReplay(false)}}
       >{content}</AppShell>
       <OzzieWelcome
         open={ozzieIntroOpen}
