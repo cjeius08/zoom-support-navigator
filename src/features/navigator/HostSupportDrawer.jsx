@@ -320,6 +320,9 @@ export function HostSupportDrawer({
       ref={dialogRef}
       tabIndex={-1}
       className="process-drawer host-support-drawer"
+      data-feedback-tab="Host Guided Support"
+      data-feedback-section={[title, phase === "confirm" && currentGate ? `Confirmation ${gateIndex + 1}: ${currentGate.prompt}` : null, phase === "steps" && currentStep ? `Step ${stepIndex + 1}: ${currentStep.id}` : null, phase === "roadblock" ? activeRoadblock?.title : null, `Stage: ${phase}`].filter(Boolean).join(" › ")}
+      data-feedback-device={device || ""}
       role="dialog"
       aria-modal="true"
       aria-labelledby="host-support-title"
