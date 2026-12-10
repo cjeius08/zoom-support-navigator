@@ -5,6 +5,22 @@ import { useDialogFocus } from '../../lib/useDialogFocus'
 
 const DEVICE_OPTIONS = ['Windows', 'Mac', 'Browser', 'iPhone', 'Android']
 
+// Display order only: reuse existing roadblock definitions; no automatic diagnosis.
+const REVIEW_PRIORITY = {
+  'host-start-hearing': ['roadblock-meeting-details','roadblock-unable-to-join','roadblock-account-permission','roadblock-network-security'],
+  'host-meeting-id-passcode': ['roadblock-meeting-details','roadblock-unable-to-join'],
+  'host-controls-missing': ['roadblock-host-controlled-feature','roadblock-account-permission'],
+  'host-waiting-room': ['roadblock-waiting-room','roadblock-account-permission'],
+  'host-mute-unmute-participants': ['roadblock-host-controlled-feature','roadblock-account-permission'],
+  'host-screen-share': ['roadblock-host-controlled-feature','roadblock-managed-permission','roadblock-account-permission'],
+  'host-audio': ['roadblock-device-hardware','roadblock-managed-permission','roadblock-zoom-product'],
+  'host-camera': ['roadblock-device-hardware','roadblock-managed-permission','roadblock-zoom-product'],
+  'host-basic-controls': ['roadblock-host-controlled-feature','roadblock-account-permission','roadblock-zoom-product'],
+  'host-connectivity': ['roadblock-network-security','roadblock-unable-to-join','roadblock-zoom-product'],
+  'host-app-browser-basic': ['roadblock-managed-permission','roadblock-account-permission','roadblock-zoom-product'],
+  'host-recording-basic': ['roadblock-proceeding-policy','roadblock-host-controlled-feature','roadblock-account-permission'],
+}
+
 function platformForDevice(device) {
   if (device === 'Windows' || device === 'Mac') return 'desktop'
   if (device === 'Browser') return 'web'
@@ -75,6 +91,16 @@ export function HostSupportDrawer({
   const platformInstruction = currentStep?.platformInstructions?.[platform] || null
 
   const sources = useMemo(() => activeRoute?.sourceRefs?.zoom || [], [activeRoute])
+  const priorityIds = REVIEW_PRIORITY[activeRoute?.topicId] || []
+  const priorityRoadblocks = priorityIds.map(roadblockById).filter(Boolean)
+  const otherRoadblocks = HOST_ROADBLOCKS.filter(block => !priorityIds.includes(block.id))
+  function renderReviewCondition(block) {
+    return <details key={block.id}>
+      <summary>{block.title}</summary>
+      <p>{block.trigger}</p><p>{block.agentBoundary}</p>
+      <button type="button" onClick={() => { rememberCurrentState(); openRoadblock(block.id) }}>Confirmed condition — open referral</button>
+    </details>
+  }
 
   function snapshot() {
     return {
@@ -415,7 +441,8 @@ export function HostSupportDrawer({
 
         {phase === 'steps' && currentStep && <section className="host-step-card">
           <p className="eyebrow">Approved troubleshooting</p>
-          <h3>Step {stepIndex + 1} of {activeRoute.steps.length}</h3>
+          <h3>Step {stepIndex + 1}</h3>
+          <small>Documented step {stepIndex + 1} of {activeRoute.steps.length} (the path may branch)</small>
 
           {currentStep.platformInstructions && !platformInstruction && <div className="host-device-required">
             <strong>Select a device with a documented instruction.</strong>
@@ -451,11 +478,14 @@ export function HostSupportDrawer({
           <p>Review what has actually been confirmed. If a step was not performed, do not record it as attempted.</p>
           <h3>No referral condition has been confirmed.</h3>
           <p>Use the current Zoom Basic Support Boundaries, Decision Path &amp; Referral Process (pp. 7–11). Do not assume an account, permission, hardware or Zoom product issue. Select a roadblock only when the actual findings meet its documented condition.</p>
-          {HOST_ROADBLOCKS.map(block => <details key={block.id}>
-            <summary>{block.title}</summary>
-            <p>{block.trigger}</p><p>{block.agentBoundary}</p>
-            <button type="button" onClick={() => { rememberCurrentState(); openRoadblock(block.id) }}>Confirmed condition — open referral</button>
-          </details>)}
+          {priorityRoadblocks.length > 0 && <section aria-label="Relevant documented conditions">
+            <h4>Check relevant conditions first</h4>
+            {priorityRoadblocks.map(renderReviewCondition)}
+          </section>}
+          <details>
+            <summary>Other documented conditions ({otherRoadblocks.length})</summary>
+            {otherRoadblocks.map(renderReviewCondition)}
+          </details>
           <button type="button" onClick={() => addToDocumentation('review')}>{documentationAdded ? 'Added to Call Documentation ✓' : 'Document unresolved issue'}</button>
         </section>}
 
@@ -474,6 +504,11 @@ export function HostSupportDrawer({
           <button type="button" onClick={() => addToDocumentation('roadblock')}>{documentationAdded ? 'Added to Call Documentation ✓' : 'Add roadblock to Call Documentation'}</button>
         </section>}
 
+        {activeRoute?.sourceRefs?.clientSections?.length > 0 && <details className="host-source-details">
+          <summary>Client process references</summary>
+          <p>Current Zoom Basic Support Boundaries, Decision Path &amp; Referral Process</p>
+          <ul>{activeRoute.sourceRefs.clientSections.map(section => <li key={section}>{section}</li>)}</ul>
+        </details>}
         {activeRoute && sources.length > 0 && <details className="host-source-details">
           <summary>Official Zoom sources</summary>
           <div>
