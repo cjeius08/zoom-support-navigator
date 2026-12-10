@@ -19,6 +19,8 @@ const PAGES = [
   { id: 'updates', title: 'What’s New / Updates', description: 'Recent Ozzie improvements', keywords: 'changes announcements release' },
   { id: 'notifications', title: 'Notifications', description: 'Unread feedback replies and private messages', keywords: 'notifications bell inbox unread' },
   { id: 'feedback', title: 'Submit Feedback', description: 'Report a problem or suggest an improvement', keywords: 'bug issue report' },
+  { id: 'team_updates', title: 'Team Updates', description: 'Published announcements, personal coaching and process suggestions', keywords: 'team announcements coaching follow ups suggestions' },
+  { id: 'lead_workspace', title: 'Lead Workspace', description: 'Authorized team oversight', leadOnly: true, keywords: 'team activity lead oversight usage call notes feedback announcements' },
   { id: 'agent_pilot', title: 'Agent Experience Lab', description: 'Admin-only agent workflow pilot', adminOnly: true, keywords: 'assistant practice call search insights process acknowledgment productivity workspace' },
   { id: 'weekly_pulse', title: 'Weekly Pulse', description: 'Five-question admin practice pilot', adminOnly: true, keywords: 'weekly pulse quiz knowledge challenge' },
   { id: 'admin', title: 'Admin Home', description: 'Workspace administration', adminOnly: true, keywords: 'manage admin' },
@@ -49,9 +51,9 @@ function faqMatches(query, role) {
     .map(item => ({ kind: 'faq', id: item.label, title: item.label, description: item.answer, category: 'Approved FAQ', role }))
 }
 
-export function commandQuickLinks(isAdmin = false, role = 'Host') {
+export function commandQuickLinks(isAdmin = false, role = 'Host', isLead = false) {
   const pages = ['navigator','favorites','my_saved_notes','training','feedback']
-  const commands = PAGES.filter(p => pages.includes(p.id) || (isAdmin && p.id === 'team')).map(pageResult)
+  const commands = PAGES.filter(p => pages.includes(p.id) || (isAdmin && p.id === 'team') || ((isAdmin || isLead) && p.id === 'lead_workspace')).map(pageResult)
   if (role === 'Host') {
     const topic = hostFastestTopics()[0]
     if (topic) commands.splice(1, 0, { kind: 'host', id: topic.id, title: topic.title, description: 'Approved Host / Arbitrator route', category: 'Host guided support', role })
@@ -59,10 +61,10 @@ export function commandQuickLinks(isAdmin = false, role = 'Host') {
   return commands.slice(0, 7)
 }
 
-export function commandResults(query, { role = 'Host', isAdmin = false } = {}) {
+export function commandResults(query, { role = 'Host', isAdmin = false, isLead = false } = {}) {
   const clean = normalizeSupportQuery(query)
-  if (!clean) return commandQuickLinks(isAdmin, role)
-  const allowedPages = PAGES.filter(page => !page.adminOnly || isAdmin)
+  if (!clean) return commandQuickLinks(isAdmin, role, isLead)
+  const allowedPages = PAGES.filter(page => (!page.adminOnly || isAdmin) && (!page.leadOnly || isAdmin || isLead))
   const pages = allowedPages
     .filter(page => matchesText(clean, [page.title,page.description,page.keywords].join(' ')))
     .slice(0, 3).map(pageResult)
@@ -106,7 +108,7 @@ export function commandResults(query, { role = 'Host', isAdmin = false } = {}) {
     .filter((item,index,items) => items.findIndex(other => other.kind === item.kind && other.id === item.id) === index).slice(0, 12)
 }
 
-export function findCommandPage(id, isAdmin = false) {
-  const page = PAGES.find(item => item.id === id && (!item.adminOnly || isAdmin))
+export function findCommandPage(id, isAdmin = false, isLead = false) {
+  const page = PAGES.find(item => item.id === id && (!item.adminOnly || isAdmin) && (!item.leadOnly || isAdmin || isLead))
   return page ? pageResult(page) : null
 }

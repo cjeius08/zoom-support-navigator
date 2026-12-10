@@ -10,6 +10,19 @@
   },
   "updates": [
     {
+      "id": "lead-workspace-team-updates-20261211",
+      "date": "2026-12-11",
+      "area": "Lead Workspace / Team Updates",
+      "audience": "all",
+      "title": "Lead Workspace and Team Updates",
+      "changed": "Authorized leads can review team activity, usage, saved call documentation, follow-ups and feedback reports, with searchable multi-member and date filters. Team Updates provides published announcements, personal coaching, follow-up actions and process suggestions. Original records, private admin feedback conversations, account controls and experimental tools remain protected. Lead actions are separately attributed and recorded.",
+      "checks": [
+        "Leads: open Lead Workspace and filter by member or role.",
+        "Members: open Team Updates to read announcements, acknowledge personal coaching and submit suggestions.",
+        "Creator admin: review the operational audit log."
+      ]
+    },
+    {
       "id": "workspace-readability-usability-20261210",
       "date": "2026-12-10",
       "area": "Workspace / Accessibility",
