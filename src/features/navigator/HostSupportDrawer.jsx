@@ -206,7 +206,7 @@ export function HostSupportDrawer({
     rememberCurrentState()
     recordAnswer(currentGate?.prompt || 'Confirmation', value)
     if (!branch && !currentGate?.captureAs) requireReview()
-    else followBranch(branch, { fromGate: true })
+    else followBranch(branch || (currentGate?.next ? { next: currentGate.next } : null), { fromGate: true })
   }
 
   function chooseOption(option) {
