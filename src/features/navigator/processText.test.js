@@ -152,7 +152,7 @@ describe('buildCallGuide', () => {
     const guide = buildCallGuide(volume)
     expect(guide.quickGuide).toContain('OPEN → AUDIO → TEST → ADJUST → CONFIRM')
     expect(guide.callouts.some((item) => item.kind === 'limitation')).toBe(true)
-    expect(guide.referralDetails.join(' ')).toContain('host, account')
+    expect(guide.referralDetails.join(' ')).toMatch(/Identify the actual roadblock.*Support Boundaries.*Do not guess a contact/i)
     expect(guide.suggestedScript).toMatchObject({ origin: 'source' })
   })
 
