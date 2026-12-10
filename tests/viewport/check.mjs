@@ -29,14 +29,15 @@ try{
    const dropdown=button.locator('xpath=ancestor::details[1]')
    if(await dropdown.count()){
     const summary=dropdown.locator('summary')
-    if(viewport.width<=800){
-     if(await dropdown.getAttribute('open')===null)await summary.click()
-    }else{
-     await summary.hover()
-    }
-    await dropdown.locator('xpath=self::details[@open]').waitFor({state:'visible'})
+    // Exercise native keyboard activation; no forced DOM state or hover timer race.
+    await summary.focus()
+    if(await dropdown.getAttribute('open')===null)await summary.press('Enter')
+    await button.waitFor({state:'visible'})
+    await button.focus()
+    await button.press('Enter')
+   }else{
+    await button.click()
    }
-   await button.click()
    await page.locator('.ozzie-dual-nav[data-view="'+id+'"]').waitFor()
    const main=page.locator('#workspace-content')
    assert(await main.isVisible(),theme+' '+id+' main not visible')
