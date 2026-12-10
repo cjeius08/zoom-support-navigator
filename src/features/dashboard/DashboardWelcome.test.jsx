@@ -6,6 +6,7 @@ it('shows the five newest member announcements and opens their full release note
   const onOpenUpdates = vi.fn()
   render(<DashboardWelcome isAdmin={false} onOpenUpdates={onOpenUpdates} />)
 
+  expect(screen.getByRole('heading', { name: 'Workspace Readability and Usability Improvements' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Private Feedback Replies and File Attachments' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Easier Navigation — Sidebar and Workspace Tabs' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Cleaner Dashboard — Updates Banner and Direct Support Access' })).toBeInTheDocument()
@@ -13,7 +14,7 @@ it('shows the five newest member announcements and opens their full release note
   expect(screen.queryByRole('heading', { name: 'Weekly Pulse — Interactive Admin Pilot' })).not.toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Temporary Unavailable Page — Admin Workspace Only' })).not.toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Search 2.0 — Easier Queries and Faster Source Discovery' })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { name: 'Search Across Ozzie — Guides, Videos, Documents, Training and Updates' })).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Search Across Ozzie — Guides, Videos, Documents, Training and Updates' })).not.toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Easier Knowledge Navigation — Three Support Areas and Expanded Flex Hub' })).not.toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Floating Call Documentation and Clearer Saved-Note Owners' })).not.toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Recording Questions — More Relevant First Answers' })).not.toBeInTheDocument()
@@ -40,6 +41,7 @@ it('uses a compact announcement banner instead of duplicate quick access cards',
 
 it('shows the newest admin-only pilots in the administrator banner', () => {
   render(<DashboardWelcome isAdmin />)
+  expect(screen.getByRole('heading', { name: 'Workspace Readability and Usability Improvements' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Agent Experience Lab — Admin Workflow Pilot' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Weekly Pulse — Interactive Admin Pilot' })).toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Temporary Unavailable Page — Admin Workspace Only' })).not.toBeInTheDocument()
