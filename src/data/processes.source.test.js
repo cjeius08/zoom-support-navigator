@@ -29,7 +29,7 @@ const SOURCE_HASHES = {
   'viewing-participants-already-in-a-meeting-before-joining': 'c46aea88a7a72703a629305c16f7b4c3d21ebddde435d8593c3a21c03c6c2283',
   'waiting-for-the-host-to-start-a-meeting-or-webinar': '34433047c4cebd31631a01ef7c2369a585e946835fc11cc8c139d742936dfa52',
   'zoom-audio-troubleshooting': '5f133dd2a42540e7855f83c68899959594fbf913211fac1a16ec60f60c81613b',
-  'zoom-basic-support-boundaries-decision-path-referral-process': '5ebf1b6249da96f0e2882ccc3604cffc74591c07217115bfd722a17962d2b4b2',
+  'zoom-basic-support-boundaries-decision-path-referral-process': '77daa1f8acb13b2a4bcf6364b7c28fb55e2b143258ea3056d68629825b472658',
   'zoom-camera-troubleshooting-during-a-meeting': '9b5358eb8fc05d9f0ce36cd0f498ee7f852a59446a4d4b7f465b222c57414c20',
   'zoom-error-unable-to-establish-secure-connection-to-zoom': '0d12daef7685ef67e108385d25a29e7f4e2ca2ce6397cd119347cd08118db2af',
   'zoom-meeting-controls-icons': '8470bd5fd2098e70c6a80ba208c2ae79250e7a6c261e2582be3176ea30b03c8b',
@@ -39,7 +39,7 @@ const normalize = (text) => text.replace(/\s+/g, ' ').trim()
 const hash = (text) => createHash('sha256').update(normalize(text)).digest('hex')
 
 describe('source-backed process content', () => {
-  it('preserves all 27 previously approved source documents when adding new guides', () => {
+  it('preserves 26 previous source snapshots and the explicitly revised referral transcription', () => {
     expect(PROCESSES).toHaveLength(29)
     expect(Object.keys(SOURCE_HASHES)).toHaveLength(27)
     for (const [id, sha] of Object.entries(SOURCE_HASHES)) {
@@ -59,6 +59,15 @@ describe('source-backed process content', () => {
   it('keeps source-page assets in document order and available to the viewer', () => {
     for (const process of PROCESSES) {
       const pages = process.images ?? []
+      // The superseded referral page images are intentionally withheld. Pin the revised
+      // redacted transcription above; this is snapshot integrity, not independent PDF certification.
+      if (process.id === 'zoom-basic-support-boundaries-decision-path-referral-process') {
+        expect(process.sourceType).toBe('redacted-transcription')
+        expect(process.sourceDisclosure).toMatch(/13 pages/)
+        expect(process.sourceText.length).toBeGreaterThan(2000)
+        expect(pages).toHaveLength(0)
+        continue
+      }
       if (process.sourceFormat === 'section-steps') {
         expect(process.sourceText.length, process.id).toBeGreaterThan(2000)
         expect(pages, process.id).toHaveLength(0)

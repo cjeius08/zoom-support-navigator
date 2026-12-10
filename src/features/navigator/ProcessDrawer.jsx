@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { assetUrl } from "../../lib/assetUrl";
 import { buildCallGuide, PLATFORM_LABELS, processSections } from "./processText";
+import { tier1Source, TIER1_SCOPE_NOTICE } from "./sourceScope";
 import { COMMON_ISSUE_ROUTES, approvedEndPathsForProcess, orderedSourcesForRoute } from "./commonIssueRoutes";
 import { relatedTrainingForCategory } from "../../data/trainingVideos";
 import { useDialogFocus } from "../../lib/useDialogFocus";
@@ -47,16 +48,18 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
   const [selectedRoute, setSelectedRoute] = useState("");
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [outcome, setOutcome] = useState("active");
+  const [stepResults, setStepResults] = useState({});
   const [troubleshootingHistory, setTroubleshootingHistory] = useState([]);
   const [documentationPreviewOpen, setDocumentationPreviewOpen] = useState(false);
   const [documentationAdded, setDocumentationAdded] = useState(false);
   const dialogRef = useRef(null);
   const copyResetRef = useRef(null);
   const [copyState, setCopyState] = useState({ id: "", status: "" });
-  const guide = useMemo(() => buildCallGuide(process), [process]);
+  const scopedProcess = useMemo(() => tier1Source(process), [process]);
+  const guide = useMemo(() => buildCallGuide(scopedProcess), [scopedProcess]);
   const requestedPlatform = DEVICE_TO_PLATFORM[initialDevice] || "";
-  const needsDeviceChoice = Boolean(guide.deviceSelectionRequired && guide.availablePlatforms.length > 1);
-  const defaultPlatform = requestedPlatform && guide.availablePlatforms.includes(requestedPlatform)
+  const needsDeviceChoice = Boolean((guide.deviceSelectionRequired && guide.availablePlatforms.length > 1) || (requestedPlatform && guide.availablePlatforms.length && !guide.availablePlatforms.includes(requestedPlatform)));
+  const defaultPlatform = requestedPlatform
     ? requestedPlatform
     : (guide.availablePlatforms.length === 1 ? guide.availablePlatforms[0] : "");
   const relatedRoutes = useMemo(
@@ -124,10 +127,11 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
       steps: activeSteps,
       currentStepIndex,
       outcome,
+      stepResults,
     }),
-    [process, sourceRoute, sourceDevice, activeSteps, currentStepIndex, outcome],
+    [process, sourceRoute, sourceDevice, activeSteps, currentStepIndex, outcome, stepResults],
   );
-  const noApprovedDevicePath = Boolean(selectedPlatform && activeSteps.length === 0);
+  const noApprovedDevicePath = Boolean(scopedProcess.scopeGap || !activeSteps.length || (selectedPlatform && guide.availablePlatforms.length && !guide.availablePlatforms.includes(selectedPlatform)));
   const quickFlow = guide.quickGuide.find((line) => line.includes("→")) || guide.quickGuide[0] || "";
   const requirementLines = guide.callouts
     .filter((callout) => callout.kind === "requirement")
@@ -139,6 +143,7 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
     setSelectedPlatform(defaultPlatform);
     setSelectedRoute("");
     setCurrentStepIndex(0);
+    setStepResults({});
     setOutcome("active");
     setDocumentationPreviewOpen(false);
     setDocumentationAdded(false);
@@ -172,6 +177,7 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
     );
   }
   async function copySteps() {
+    if (noApprovedDevicePath || (needsDeviceChoice && !selectedPlatform)) return;
     const stepsToCopy = selectedPlatform ? activeSteps : (activeSteps.length ? activeSteps : guide.steps);
     if (!stepsToCopy.length) return;
     await copyText(
@@ -186,6 +192,7 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
 
   function resetProgress() {
     setCurrentStepIndex(0);
+    setStepResults({});
     setOutcome("active");
     setDocumentationPreviewOpen(false);
     setDocumentationAdded(false);
@@ -198,6 +205,7 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
       {
         selectedRoute,
         currentStepIndex,
+        stepResults,
         outcome,
         documentationPreviewOpen,
         documentationAdded,
@@ -211,6 +219,7 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
     setTroubleshootingHistory((current) => current.slice(0, -1));
     setSelectedRoute(previous.selectedRoute);
     setCurrentStepIndex(previous.currentStepIndex);
+    setStepResults(previous.stepResults || {});
     setOutcome(previous.outcome);
     setDocumentationPreviewOpen(previous.documentationPreviewOpen);
     setDocumentationAdded(previous.documentationAdded);
@@ -242,6 +251,7 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
     rememberTroubleshootingState();
     setSelectedRoute(routeId);
     setCurrentStepIndex(0);
+    setStepResults({});
     setOutcome("active");
     setDocumentationPreviewOpen(false);
     setDocumentationAdded(false);
@@ -252,6 +262,13 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
       categoryId: process.category,
       toolId: `path_${routeId}`,
     });
+  }
+
+  function stopAtBoundary() {
+    rememberTroubleshootingState();
+    setDocumentationPreviewOpen(false);
+    setDocumentationAdded(false);
+    setOutcome("stopped");
   }
 
   function markResolved() {
@@ -269,8 +286,9 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
     });
   }
 
-  function markNotResolved() {
+  function markNotResolved(result = "not-resolved") {
     rememberTroubleshootingState();
+    setStepResults(current => ({ ...current, [currentStepIndex]: result }));
     if (currentStepIndex < activeSteps.length - 1) {
       setCurrentStepIndex((index) => index + 1);
       return;
@@ -348,6 +366,9 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
         ref={dialogRef}
         tabIndex={-1}
         className="process-drawer"
+        data-feedback-tab={TABS.find(([id]) => id === tab)?.[1]}
+        data-feedback-section={[process.title.trim(), tab === "quick" ? routeOptions.find(route => route.id === activeRouteId)?.label : null, tab === "quick" && outcome === "active" && !noApprovedDevicePath && currentStep ? `Step ${currentStepIndex + 1}: ${currentStep.title}` : null, tab === "quick" && outcome !== "active" ? `Outcome: ${outcome}` : null].filter(Boolean).join(" › ")}
+        data-feedback-device={sourceDevice || ""}
         role="dialog"
         aria-modal="true"
         aria-labelledby="drawer-title"
@@ -398,6 +419,7 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
           aria-labelledby={`process-tab-${tab}`}
           tabIndex={0}
         >
+          {process.sourceDisclosure && <p className="guide-device-hint" role="note">{process.sourceDisclosure}</p>}
           {tab === "quick" && (
             <section className="call-guide guided-process" aria-label="Call Guide">
               {troubleshootingHistory.length > 0 && (
@@ -417,13 +439,14 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
                 <div>
                   <p className="eyebrow">Live-call assist</p>
                   <h3>Guided Call Guide</h3>
-                  <p className="guided-process-intro">One approved action at a time. Stop as soon as the issue is resolved.</p>
+                  <p className="guided-process-intro">One approved action at a time. Confirm the original issue is resolved before marking it resolved.</p>
                 </div>
-                <button onClick={copySteps} disabled={noApprovedDevicePath}>
+                <button onClick={copySteps} disabled={noApprovedDevicePath || (needsDeviceChoice && !selectedPlatform)}>
                   {copyLabel("quick-steps", "Copy Current Path")}
                 </button>
               </div>
 
+              <p className="guide-device-hint">{scopedProcess.scopeNotice || TIER1_SCOPE_NOTICE}</p>
               {needsDeviceChoice && (
                 <section className="guide-device-picker" aria-label="Choose customer device">
                   <p className="eyebrow">1 · Device</p>
@@ -471,11 +494,11 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
                     </div>
                   )}
 
-                  {currentStepIndex === 0 && outcome === "active" && guide.whatToAsk.length > 0 && (
+                  {currentStepIndex === 0 && outcome === "active" && guide.whatToAsk.some(question => question.origin === "source") && (
                     <details className="approved-details what-to-ask-details">
                       <summary>Questions that may change the path</summary>
                       <ul>
-                        {guide.whatToAsk.slice(0, 3).map((question, index) => (
+                        {guide.whatToAsk.filter(question => question.origin === "source").map((question, index) => (
                           <li key={index}>{question.text}</li>
                         ))}
                       </ul>
@@ -492,8 +515,8 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
                   {outcome === "active" && noApprovedDevicePath && (
                     <section className="guide-coverage-gap" role="status">
                       <p className="eyebrow">Approved guide coverage gap</p>
-                      <h3>No device-specific steps are approved here for {PLATFORM_LABELS[selectedPlatform] || selectedPlatform}.</h3>
-                      <p>The Process Document may mention this platform in scope, but Ozzie did not find a supported step-by-step path for it. Another platform’s instructions will not be substituted.</p>
+                      <h3>No supported guided steps are available here{selectedPlatform ? ` for ${PLATFORM_LABELS[selectedPlatform] || selectedPlatform}` : ""}.</h3>
+                      <p>Consult the original process and approved Tier 1 boundary. Ozzie will not substitute another platform’s instructions or invent a missing step.</p>
                       <div>
                         <button type="button" onClick={() => setTab("full")}>Open Full Process</button>
                         <button type="button" onClick={() => setTab("source")}>Open Source Pages</button>
@@ -501,7 +524,7 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
                     </section>
                   )}
 
-                  {outcome === "active" && currentStep && (
+                  {outcome === "active" && !noApprovedDevicePath && currentStep && (
                     <article className="call-step-card guided-current-step">
                       <div className="guide-progress" aria-label={`Step ${currentStepIndex + 1} of ${activeSteps.length}`}>
                         <span>Step {currentStepIndex + 1} of {activeSteps.length}</span>
@@ -583,11 +606,14 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
                         </button>
                       ))}
 
+                      <p className="guide-device-hint">Choose the actual result. Completing a step does not mean the original issue is resolved. If the action cannot be performed, stop at the support boundary.</p>
                       <div className="guide-resolution-actions" aria-label="Step result">
                         <button type="button" className="guide-resolved" onClick={markResolved}>✓ Resolved / Done</button>
-                        <button type="button" className="guide-not-resolved" onClick={markNotResolved}>
+                        <button type="button" className="guide-not-resolved" onClick={() => markNotResolved()}>
                           {currentStepIndex < activeSteps.length - 1 ? "Not resolved → Next step" : "Not resolved → Next options"}
                         </button>
+                        {currentStepIndex < activeSteps.length - 1 && <button type="button" onClick={() => markNotResolved("completed")}>Step completed → Continue</button>}
+                        <button type="button" onClick={stopAtBoundary}>Stop at support boundary</button>
                       </div>
 
                     </article>
@@ -610,26 +636,17 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
                     </section>
                   )}
 
-                  {outcome === "exhausted" && (
+                  {["exhausted", "stopped"].includes(outcome) && (
                     <section className="guide-resolution-state unresolved" role="status">
                       <span>→</span>
                       <div>
-                        <p className="eyebrow">Still not resolved</p>
-                        <h3>Choose the closest next approved path.</h3>
+                        <p className="eyebrow">{outcome === "stopped" ? "Stopped at support boundary" : "Still not resolved"}</p>
+                        <h3>Check whether a documented next path or referral condition actually applies.</h3>
                         <p>Ozzie will not guess a fix. Continue only with another documented route or the approved referral boundary.</p>
+                        <p>Other paths in this document describe separate goals, not automatic next troubleshooting steps.</p>
+                        <button type="button" onClick={() => selectTab("full")}>Review original process</button>
 
-                        {routeOptions.filter((route) => route.id !== activeRouteId).length > 0 && (
-                          <div className="guide-next-options">
-                            {routeOptions.filter((route) => route.id !== activeRouteId).map((route) => (
-                              <button type="button" key={route.id} onClick={() => selectGuideRoute(route.id)}>
-                                <strong>{route.label}</strong>
-                                <span>Continue in this approved process</span>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-
-                        {approvedEndPaths.length > 0 ? (
+                        {outcome !== "stopped" && approvedEndPaths.length > 0 ? (
                           <section className="guide-endpath-group" aria-label="Next approved symptom routes">
                             <p className="eyebrow">Only if the symptom now matches</p>
                             <div className="guide-next-options">
@@ -657,7 +674,7 @@ export function ProcessDrawer({ process, onClose, onOpenTraining, initialDevice 
                             <div className="guide-roadblock-options-heading">
                               <p className="eyebrow">Possible roadblock</p>
                               <h3>If the approved process is exhausted, check what is actually blocking the next step.</h3>
-                              <p>These are not automatic conclusions. Choose the closest boundary only when it matches what remains after the troubleshooting you completed.</p>
+                              <p>These are not automatic conclusions. Choose a boundary only when it matches what remains after the troubleshooting you completed.</p>
                             </div>
                             <div className="guide-roadblock-options-grid">
                               {possibleRoadblocks.map((item) => (

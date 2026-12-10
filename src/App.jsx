@@ -394,10 +394,16 @@ export default function App() {
 
   function openFeedbackTarget(item) {
     rememberCurrentPage()
-    const safeRoutes = new Set(['navigator', 'favorites', 'process_documents', 'flex_hub', 'training', 'updates', 'notifications', 'feedback', 'admin', 'avatar_library', 'team', 'usage', 'saved_notes', 'my_saved_notes', 'feedback_queue'])
+    const safeRoutes = new Set(['navigator', 'favorites', 'process_documents', 'flex_hub', 'training', 'updates', 'notifications', 'feedback', 'admin', 'avatar_library', 'team', 'usage', 'saved_notes', 'my_saved_notes', 'feedback_queue', 'lead_workspace', 'team_updates', 'weekly_pulse', 'agent_pilot'])
+    if (item?.route_id === 'process_documents' && item.process_id) {
+      setSourceDocumentTarget(item.process_id)
+      setReportContext(EMPTY_REPORT_CONTEXT)
+      setView('process_documents')
+      return
+    }
     if (item?.active_common_issue) {
       setNavigatorProcessId(null)
-      setNavigatorCommonIssueId(item.active_common_issue)
+      setNavigatorCommonIssueId(item.current_section === 'Host guided support drawer' ? `host:${item.active_common_issue}` : item.current_section === 'Host roadblock drawer' ? `host-roadblock:${item.active_common_issue}` : item.active_common_issue)
       setReportContext({
         ...EMPTY_REPORT_CONTEXT,
         active_common_issue: item.active_common_issue,

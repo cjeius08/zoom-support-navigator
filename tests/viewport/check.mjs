@@ -24,8 +24,20 @@ try{
    const nav=page.locator('nav[aria-label="Primary navigation"]')
    if(await nav.getAttribute('aria-hidden')==='true')await page.locator('.menu-toggle').click()
    const button=nav.locator('button[aria-label="'+label+'"]')
-   await button.evaluate(el=>{const d=el.closest('details');if(d)d.open=true})
-   await button.click()
+   // Open the menu through the same user interaction as production; directly
+   // assigning details.open can race with the pending hover-close timer.
+   const dropdown=button.locator('xpath=ancestor::details[1]')
+   if(await dropdown.count()){
+    const summary=dropdown.locator('summary')
+    // Exercise native keyboard activation; no forced DOM state or hover timer race.
+    await summary.focus()
+    if(await dropdown.getAttribute('open')===null)await summary.press('Enter')
+    await button.waitFor({state:'visible'})
+    await button.focus()
+    await button.press('Enter')
+   }else{
+    await button.click()
+   }
    await page.locator('.ozzie-dual-nav[data-view="'+id+'"]').waitFor()
    const main=page.locator('#workspace-content')
    assert(await main.isVisible(),theme+' '+id+' main not visible')

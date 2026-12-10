@@ -1305,7 +1305,7 @@ export function FeedbackQueue({ onOpenPage, initialTarget = null }) {
   const roleOf = person => person ? person.role === "creator_admin" ? "Admin" : person.workspace_role === "lead" ? "Lead" : "Member" : teamState.loading ? "Loading role…" : "Role unavailable";
   const visible = items.filter(item => {
     const matchStatus = filter === "all" || (filter === "active" ? ["reviewing", "planned"].includes(item.status) : filter === "completed" ? !activeStatuses.includes(item.status) : item.status === filter);
-    const haystack = [nameOf(item), item.what_noticed, item.suggested_change, item.page_label, item.process_id, item.type, item.status].join(" ").toLowerCase();
+    const haystack = [nameOf(item), item.what_noticed, item.suggested_change, item.page_label, item.process_id, item.active_common_issue, item.selected_tab, item.current_section, item.active_device, item.active_caller_role, item.route_id, item.type, item.status].join(" ").toLowerCase();
     return matchStatus && (type === "all" || item.type === type) && haystack.includes(query.trim().toLowerCase());
   }).sort((a, b) => (sort === "oldest" ? 1 : -1) * (new Date(a.created_at || 0) - new Date(b.created_at || 0)));
   const members = (teamState.data || []).filter(person => person.id && person.id !== adminId && [person.username, person.initials].join(" ").toLowerCase().includes(memberQuery.trim().toLowerCase()));
@@ -1398,6 +1398,7 @@ export function FeedbackQueue({ onOpenPage, initialTarget = null }) {
             {visible.map(item => <button type="button" key={item.id} className="fb-inbox-row" aria-expanded={!!filteredSelection && selectedId === item.id} aria-label={(filteredSelection && selectedId === item.id ? "Collapse" : "Expand") + " feedback " + item.id} onClick={() => openReport(item)}>
               <span className="fb-inbox-row-top">{reporterIdentity(item)}<span className={"fb-inbox-status status-" + item.status}>{item.status}</span></span>
               <span className="fb-inbox-preview">{item.what_noticed || "No description provided."}</span>
+              {item.current_section && <span className="fb-inbox-row-meta" style={{overflowWrap:"anywhere"}}>{item.current_section}</span>}
               <span className="fb-inbox-row-meta"><span>{displayLabel(item.type)} · {item.page_label || "Page unavailable"}{item.attachments?.length ? " · " + item.attachments.length + " files" : ""}</span><time dateTime={item.created_at || undefined}>{dateLabel(item.created_at)}</time></span>
             </button>)}
             {!state.loading && !state.error && !visible.length && <div className="fb-inbox-empty"><strong>{items.length ? "No matching reports" : "No feedback yet"}</strong><p>{items.length ? "Try a different search or filter." : "Submitted user reports will appear here."}</p></div>}
@@ -1410,7 +1411,9 @@ export function FeedbackQueue({ onOpenPage, initialTarget = null }) {
                 <label>Status<select aria-label={"Status for feedback " + filteredSelection.id} value={filteredSelection.status} disabled={!!updatingId || trash} onChange={event => changeStatus(filteredSelection, event.target.value)}>{FEEDBACK_STATUSES.map(status => <option value={status} key={status}>{status}</option>)}</select></label>
               </div>
               <div className="fb-inbox-page"><span>{trash ? "In Trash. Restore to resume the conversation." : "Report management"}</span><button type="button" className="fb-delete-button" disabled={!!updatingId} onClick={() => moveReport(filteredSelection)}>{trash ? "Restore feedback" : "Delete feedback"}</button></div>
-              <div className="fb-inbox-section"><h2>Report details</h2><h3>What they noticed</h3><p className="fb-inbox-body">{filteredSelection.what_noticed || "No description provided."}</p>
+              <div className="fb-inbox-section"><h2>Report details</h2>
+                <section aria-label="Reported location" className="fb-inbox-context"><h3>Reported location</h3><dl>{[["Page",filteredSelection.page_label],["Tab",filteredSelection.selected_tab],["Exact path / step",filteredSelection.current_section],["Device",filteredSelection.active_device],["Caller role",filteredSelection.active_caller_role]].map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value || "Not captured"}</dd></div>)}</dl></section>
+                <h3>What they noticed</h3><p className="fb-inbox-body">{filteredSelection.what_noticed || "No description provided."}</p>
                 {filteredSelection.suggested_change && <><h3>Suggested change</h3><p className="fb-inbox-body">{filteredSelection.suggested_change}</p></>}
                 {!!filteredSelection.attachments?.length && <><h3>Attachments ({filteredSelection.attachments.length})</h3><FeedbackFiles files={filteredSelection.attachments}/></>}
                 <div className="fb-inbox-page"><span>{filteredSelection.page_label || "Page unavailable"}{filteredSelection.process_id ? " · " + filteredSelection.process_id : ""}{filteredSelection.active_common_issue ? " · " + filteredSelection.active_common_issue : ""}</span><button type="button" onClick={() => onOpenPage?.(filteredSelection)}>Open Page</button></div>

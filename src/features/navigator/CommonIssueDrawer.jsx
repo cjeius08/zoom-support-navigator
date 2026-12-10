@@ -169,6 +169,9 @@ export function CommonIssueDrawer({
       ref={dialogRef}
       tabIndex={-1}
       className="process-drawer common-issue-drawer"
+      data-feedback-tab={TABS.find(([id]) => id === tab)?.[1]}
+      data-feedback-section={[route.title, selectedState, recommendedProcess?.title?.trim()].filter(Boolean).join(" › ")}
+      data-feedback-device={selectedDevice || ""}
       role="dialog"
       aria-modal="true"
       aria-labelledby="common-issue-title"
