@@ -441,7 +441,7 @@ export const HOST_GUIDED_ROUTES = [
           mobile: 'Confirm Zoom audio is connected, device volume is up, the microphone is not muted, and Zoom has the basic microphone permission supported by the device.',
           web: 'Use only the basic audio controls visibly available in the Zoom Web App. If browser/device permission becomes the blocker and cannot be resolved with approved basic checks, stop at the appropriate device/permission boundary.',
         },
-        confirm: 'Can the arbitrator hear the test/output and does Zoom detect microphone input?',
+        confirm: 'Can the arbitrator hear the test/output, does Zoom detect microphone input, and has the original reported audio issue been resolved?',
         yes: { next: 'resolved' },
         no: { next: 'permission-check' },
       },
